@@ -1,4 +1,6 @@
-# HELM
+# HELM 
+>`Harness for Agent Execution & Lifecycle Management: An effective harness for long-running agents.`
+
 HELM is a durable runtime for agentic AI — purpose-built to keep long-running
 agents and multi-step workflows reliable across failures, restarts, and time.
 
