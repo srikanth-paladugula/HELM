@@ -2,7 +2,7 @@
 
 > Primary agent instructions (root file → read by Copilot coding agent, Copilot CLI, and VS Code agent mode).
 > Non-negotiable principles live in `.specify/memory/constitution.md` — read it first; it trumps everything here.
-> Behavior source of truth: `durable-agent/docs/durable-agent-spec.md`. Build playbook: `durable-agent/docs/durable-agent-implementation-plan.md`.
+> Behavior is documented under `durable-agent/docs/architecture/`.
 
 ## Repo layout
 The .NET backend lives under `durable-agent/` (solution, `src/`, `tests/`, `infra/`, `docs/`, `observability/`). The React client lives under `agent-ui/`. Run all `dotnet`/`bicep` commands from `durable-agent/`.
@@ -23,19 +23,19 @@ bicep build infra/main.bicep            # infra validates (from durable-agent/)
 The coding agent's environment is pre-provisioned by `.github/workflows/copilot-setup-steps.yml` (.NET 10 SDK + restore).
 
 ## Project structure (where things go)
-| Project | Purpose | Key spec |
+| Project | Purpose | Architecture doc |
 |---|---|---|
-| `durable-agent/src/Contracts` | shared records/DTOs (no deps) | §4 |
-| `durable-agent/src/Shared` | KeyVault, PayloadStore, telemetry, options | §14, §15.1 |
-| `durable-agent/src/Worker/Orchestrators` | **deterministic** orchestrators | §8 |
-| `durable-agent/src/Worker/Entities` | durable entities | §9 |
-| `durable-agent/src/Worker/Activities` | all I/O (RunAgentTurn, IToolInvoker, …) | §10 |
-| `durable-agent/src/Worker/Copilot` | CLI client, hooks, sessions, compaction | §11 |
-| `durable-agent/src/Api` | minimal API, auth, streaming | §5, §6, §13 |
-| `durable-agent/src/Linking` | GitHub OAuth + token broker | §7 |
-| `durable-agent/src/Mcp.Graph` | reference MCP server | §12 |
-| `durable-agent/infra/` | Bicep | §18, §19 |
-| `durable-agent/tests/` | xUnit (criteria in §21) | §21 |
+| `durable-agent/src/Contracts` | shared records/DTOs (no deps) | `01-contracts.md` |
+| `durable-agent/src/Shared` | KeyVault, PayloadStore, telemetry, options | `02-shared.md` |
+| `durable-agent/src/Worker/Orchestrators` | **deterministic** orchestrators | `07-orchestrators.md` |
+| `durable-agent/src/Worker/Entities` | durable entities | `05-entities.md` |
+| `durable-agent/src/Worker/Activities` | all I/O (RunAgentTurn, IToolInvoker, …) | `06-activities.md` |
+| `durable-agent/src/Worker/Copilot` | CLI client, hooks, sessions, compaction | `08-copilot.md` |
+| `durable-agent/src/Api` | minimal API, auth, streaming | `03-api.md`, `10-streaming.md` |
+| `durable-agent/src/Linking` | GitHub OAuth + token broker | `04-linking.md` |
+| `durable-agent/src/Mcp.Graph` | reference MCP server | `09-mcp.md` |
+| `durable-agent/infra/` | Bicep | `12-infra.md` |
+| `durable-agent/tests/` | xUnit | Relevant component doc |
 | `agent-ui/` | React + Vite client (Entra sign-in) | — |
 
 ## Code style
@@ -45,11 +45,11 @@ The coding agent's environment is pre-provisioned by `.github/workflows/copilot-
 
 ## Git workflow
 - Branch from `main`: `feat/…`, `fix/…`, `docs/…`. Conventional commit messages.
-- Small, reviewable PRs scoped to one spec component (follow the implementation-plan phases).
+- Small, reviewable PRs scoped to one architecture component.
 - Every PR fills the checklist in `.github/PULL_REQUEST_TEMPLATE.md`.
 
 ## Boundaries
-- **Always:** honor `.specify/memory/constitution.md`; keep orchestrators deterministic; run build + tests before opening a PR; cite the spec section you implement.
+- **Always:** honor `.specify/memory/constitution.md`; keep orchestrators deterministic; run build + tests before opening a PR; cite the architecture document you update.
 - **Ask first:** before changing a contract in `Contracts`, an orchestrator's call sequence, `infra/**`, or `.github/**`.
 - **Never:** put secrets or tool-response bodies in durable state/logs; execute a high-impact tool without the durable approval path; make an orchestrator non-deterministic; change the target framework off .NET 10.
 

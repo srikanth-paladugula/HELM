@@ -71,5 +71,9 @@ coverage*.info
 .env.local
 .env.*.local
 
+# Local-only design documents
+/durable-agent/docs/durable-agent-implementation-plan.md
+/durable-agent/docs/durable-agent-spec.md
+
 # macOS
 .DS_Store

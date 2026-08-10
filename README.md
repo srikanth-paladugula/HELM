@@ -32,11 +32,10 @@ Durable Task Scheduler owns checkpoints, retries, timers, approvals, and recover
 
 Use the repository's implementation assets in this order:
 
-1. Read the [durable agent specification](durable-agent/docs/durable-agent-spec.md) to understand the runtime invariants, contracts, and expected behavior.
-2. Follow the [implementation plan](durable-agent/docs/durable-agent-implementation-plan.md) to build each project in dependency order, beginning with contracts and durable state.
-3. Add deterministic orchestrators for control flow and activities for all I/O.
-4. Connect the inner agent through the Copilot session layer and expose tools through least-privilege MCP servers.
-5. Add API, streaming, storage, observability, and infrastructure layers, then validate the acceptance criteria in the specification.
+1. Read the [architecture overview](durable-agent/docs/architecture/index.md) to understand the runtime invariants, project boundaries, and design decisions.
+2. Follow the layer documentation from contracts and shared infrastructure through durable state, activities, and orchestrators.
+3. Connect the inner agent through the Copilot session layer and expose tools through least-privilege MCP servers.
+4. Add API, streaming, storage, observability, and infrastructure layers, then run the repository's build, test, coverage, and formatting gates.
 
 Build and test the reference implementation from `durable-agent/`:
 

@@ -112,23 +112,23 @@ The one deliberate carve-out is `ExecuteApprovedAction`: a high-impact tool is *
 
 ## Layer documentation
 
-| Layer | File | Spec |
-| --- | --- | --- |
-| Contracts — shared types and constants | [01-contracts.md](01-contracts.md) | §3, §4 |
-| Shared — infrastructure and cross-cutting | [02-shared.md](02-shared.md) | §14, §15.1, §3.4 |
-| API — HTTP surface and auth | [03-api.md](03-api.md) | §5, §6 |
-| Linking — GitHub OAuth and token lifecycle | [04-linking.md](04-linking.md) | §7 |
-| Entities — durable state | [05-entities.md](05-entities.md) | §9 |
-| Activities — all I/O | [06-activities.md](06-activities.md) | §10 |
-| Orchestrators — durable control flow | [07-orchestrators.md](07-orchestrators.md) | §8 |
-| Copilot — CLI integration and session management | [08-copilot.md](08-copilot.md) | §11 |
-| MCP tool servers | [09-mcp.md](09-mcp.md) | §12 |
-| Streaming — Web PubSub | [10-streaming.md](10-streaming.md) | §13 |
-| Observability — tracing, metrics, Grafana | [11-observability.md](11-observability.md) | §15 |
-| Infrastructure — Bicep and deployment | [12-infra.md](12-infra.md) | §18, §19 |
-| Storage architecture — durable state, Cosmos, blobs, Key Vault, Azure Files | [13-storage.md](13-storage.md) | §4.1, §9, §14, §15.4 |
-| Security — threat model and controls | [security.md](security.md) | §16, §17 |
-| Sequence flows — end-to-end walkthroughs | [flows.md](flows.md) | §20 |
+| Layer | File |
+| --- | --- |
+| Contracts — shared types and constants | [01-contracts.md](01-contracts.md) |
+| Shared — infrastructure and cross-cutting | [02-shared.md](02-shared.md) |
+| API — HTTP surface and auth | [03-api.md](03-api.md) |
+| Linking — GitHub OAuth and token lifecycle | [04-linking.md](04-linking.md) |
+| Entities — durable state | [05-entities.md](05-entities.md) |
+| Activities — all I/O | [06-activities.md](06-activities.md) |
+| Orchestrators — durable control flow | [07-orchestrators.md](07-orchestrators.md) |
+| Copilot — CLI integration and session management | [08-copilot.md](08-copilot.md) |
+| MCP tool servers | [09-mcp.md](09-mcp.md) |
+| Streaming — Web PubSub | [10-streaming.md](10-streaming.md) |
+| Observability — tracing, metrics, Grafana | [11-observability.md](11-observability.md) |
+| Infrastructure — Bicep and deployment | [12-infra.md](12-infra.md) |
+| Storage architecture — durable state, Cosmos, blobs, Key Vault, Azure Files | [13-storage.md](13-storage.md) |
+| Security — threat model and controls | [security.md](security.md) |
+| Sequence flows — end-to-end walkthroughs | [flows.md](flows.md) |
 
 ## Key design decisions at a glance
 
