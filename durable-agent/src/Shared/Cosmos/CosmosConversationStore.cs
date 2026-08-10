@@ -37,9 +37,9 @@ public sealed class CosmosConversationStore : IConversationStore
     {
         try
         {
-                ItemResponse<ConversationDoc> resp = await _container
-                    .ReadItemAsync<ConversationDoc>(conversationId, new PartitionKey(ownerOid), cancellationToken: ct)
-                    .ConfigureAwait(false);
+            ItemResponse<ConversationDoc> resp = await _container
+                .ReadItemAsync<ConversationDoc>(conversationId, new PartitionKey(ownerOid), cancellationToken: ct)
+                .ConfigureAwait(false);
             return resp.Resource.ToSummary();
         }
         catch (CosmosException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)

@@ -55,8 +55,8 @@ public sealed class CosmosMessageDeduplicationStore : IMessageDeduplicationStore
     /// <param name="ClientMsgId">The client-supplied message id.</param>
     /// <param name="Ttl">TTL in seconds; Cosmos deletes the document after this interval.</param>
     private sealed record DedupDoc(
-        [property: JsonPropertyName("id")]             string Id,
+        [property: JsonPropertyName("id")] string Id,
         [property: JsonPropertyName("conversationId")] string ConversationId,
-        [property: JsonPropertyName("clientMsgId")]    string ClientMsgId,
-        [property: JsonPropertyName("ttl")]            int Ttl);
+        [property: JsonPropertyName("clientMsgId")] string ClientMsgId,
+        [property: JsonPropertyName("ttl")] int Ttl);
 }

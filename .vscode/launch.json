@@ -34,7 +34,9 @@
       "request": "launch",
       "preLaunchTask": "agent-ui: dev",
       "url": "http://localhost:4173",
-      "webRoot": "${workspaceFolder}/agent-ui"
+      "webRoot": "${workspaceFolder}/agent-ui",
+      "userDataDir": "${env:TEMP}/helm-edge-debug-profile",
+      "timeout": 30000
     }
   ],
   "compounds": [

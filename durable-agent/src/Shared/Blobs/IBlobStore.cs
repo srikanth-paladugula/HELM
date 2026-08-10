@@ -14,14 +14,14 @@ public interface IBlobStore
     /// <param name="contentType">The MIME content type.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The uploaded blob URI.</returns>
-    Task<string> PutAsync(string container, string path, Stream content, string contentType, CancellationToken ct);
+    public Task<string> PutAsync(string container, string path, Stream content, string contentType, CancellationToken ct);
 
     /// <summary>Downloads an artifact as a stream.</summary>
     /// <param name="container">The container name.</param>
     /// <param name="path">The blob path.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The content stream.</returns>
-    Task<Stream> GetAsync(string container, string path, CancellationToken ct);
+    public Task<Stream> GetAsync(string container, string path, CancellationToken ct);
 
     /// <summary>Creates a scoped, time-limited read SAS URI for user download.</summary>
     /// <param name="container">The container name.</param>
@@ -29,12 +29,12 @@ public interface IBlobStore
     /// <param name="ttl">How long the SAS remains valid.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A read-only SAS URI.</returns>
-    Task<Uri> GetReadSasAsync(string container, string path, TimeSpan ttl, CancellationToken ct);
+    public Task<Uri> GetReadSasAsync(string container, string path, TimeSpan ttl, CancellationToken ct);
 
     /// <summary>Deletes an artifact (participates in the GDPR deletion flow).</summary>
     /// <param name="container">The container name.</param>
     /// <param name="path">The blob path.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the blob is deleted.</returns>
-    Task DeleteAsync(string container, string path, CancellationToken ct);
+    public Task DeleteAsync(string container, string path, CancellationToken ct);
 }

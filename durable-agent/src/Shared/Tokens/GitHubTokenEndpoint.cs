@@ -24,13 +24,13 @@ public interface IGitHubTokenEndpoint
     /// <param name="codeVerifier">The PKCE code verifier.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The token response.</returns>
-    Task<GitHubTokenResponse> ExchangeCodeAsync(string code, string codeVerifier, CancellationToken ct);
+    public Task<GitHubTokenResponse> ExchangeCodeAsync(string code, string codeVerifier, CancellationToken ct);
 
     /// <summary>Refreshes an access token using a refresh token.</summary>
     /// <param name="refreshToken">The refresh token.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The token response.</returns>
-    Task<GitHubTokenResponse> RefreshAsync(string refreshToken, CancellationToken ct);
+    public Task<GitHubTokenResponse> RefreshAsync(string refreshToken, CancellationToken ct);
 }
 
 /// <summary>

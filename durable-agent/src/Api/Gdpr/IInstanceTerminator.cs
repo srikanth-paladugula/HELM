@@ -11,7 +11,7 @@ public interface IInstanceTerminator
     /// <summary>Terminates the instance if it is live; a no-op when missing or already terminal.</summary>
     /// <param name="instanceId">The orchestration instance id (= conversation id).</param>
     /// <param name="ct">Cancellation token.</param>
-    Task TerminateAsync(string instanceId, CancellationToken ct);
+    public Task TerminateAsync(string instanceId, CancellationToken ct);
 }
 
 /// <summary>Default <see cref="IInstanceTerminator"/> backed by <see cref="DurableTaskClient"/>.</summary>

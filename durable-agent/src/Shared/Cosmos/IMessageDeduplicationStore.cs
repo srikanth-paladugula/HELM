@@ -24,5 +24,5 @@ public interface IMessageDeduplicationStore
     /// <see langword="true"/> when the id was already seen (replay); <see langword="false"/> when
     /// the id is new and has been recorded.
     /// </returns>
-    Task<bool> IsDuplicateAsync(string conversationId, string clientMsgId, TimeSpan ttl, CancellationToken ct);
+    public Task<bool> IsDuplicateAsync(string conversationId, string clientMsgId, TimeSpan ttl, CancellationToken ct);
 }

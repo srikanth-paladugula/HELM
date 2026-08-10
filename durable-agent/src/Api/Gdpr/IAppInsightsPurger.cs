@@ -14,7 +14,7 @@ public interface IAppInsightsPurger
     /// <param name="conversationId">The conversation id used as the telemetry correlation key.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>An opaque purge operation id (for status polling).</returns>
-    Task<string> SubmitPurgeAsync(string conversationId, CancellationToken ct);
+    public Task<string> SubmitPurgeAsync(string conversationId, CancellationToken ct);
 }
 
 /// <summary>Default <see cref="IAppInsightsPurger"/> that records the purge intent.</summary>

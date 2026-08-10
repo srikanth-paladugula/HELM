@@ -12,5 +12,5 @@ public interface ISecretWriter
     /// <param name="value">The secret value.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the secret is written.</returns>
-    Task SetAsync(string name, string value, CancellationToken ct);
+    public Task SetAsync(string name, string value, CancellationToken ct);
 }

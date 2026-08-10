@@ -20,11 +20,11 @@ public interface IApprovalTokenIssuer
     /// <param name="request">The approval request.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The signed token.</returns>
-    Task<string> IssueAsync(string conversationId, ApprovalRequest request, CancellationToken ct);
+    public Task<string> IssueAsync(string conversationId, ApprovalRequest request, CancellationToken ct);
 
     /// <summary>Verifies a token and returns its claims, or <see langword="null"/> if invalid/expired.</summary>
     /// <param name="token">The signed token.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The claims when valid; otherwise <see langword="null"/>.</returns>
-    Task<ApprovalTokenClaims?> VerifyAsync(string token, CancellationToken ct);
+    public Task<ApprovalTokenClaims?> VerifyAsync(string token, CancellationToken ct);
 }

@@ -13,14 +13,14 @@ public interface IConversationStore
     /// <param name="conversation">The conversation summary.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the upsert is done.</returns>
-    Task UpsertAsync(ConversationSummary conversation, CancellationToken ct);
+    public Task UpsertAsync(ConversationSummary conversation, CancellationToken ct);
 
     /// <summary>Gets a conversation summary, enforcing ownership by partition.</summary>
     /// <param name="ownerOid">Entra object id of the owner.</param>
     /// <param name="conversationId">The conversation id.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The summary, or <see langword="null"/> if not found for this owner.</returns>
-    Task<ConversationSummary?> GetAsync(string ownerOid, string conversationId, CancellationToken ct);
+    public Task<ConversationSummary?> GetAsync(string ownerOid, string conversationId, CancellationToken ct);
 
     /// <summary>Lists the owner's conversations, newest activity first, paginated.</summary>
     /// <param name="ownerOid">Entra object id of the owner.</param>
@@ -28,14 +28,14 @@ public interface IConversationStore
     /// <param name="limit">Max items per page.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A page of conversation summaries.</returns>
-    Task<Page<ConversationSummary>> ListAsync(string ownerOid, string? cursor, int limit, CancellationToken ct);
+    public Task<Page<ConversationSummary>> ListAsync(string ownerOid, string? cursor, int limit, CancellationToken ct);
 
     /// <summary>Deletes a conversation summary.</summary>
     /// <param name="ownerOid">Entra object id of the owner.</param>
     /// <param name="conversationId">The conversation id.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the delete is done.</returns>
-    Task DeleteAsync(string ownerOid, string conversationId, CancellationToken ct);
+    public Task DeleteAsync(string ownerOid, string conversationId, CancellationToken ct);
 
     /// <summary>
     /// Looks up a conversation by id without requiring the owner partition key. Used only by the
@@ -45,7 +45,7 @@ public interface IConversationStore
     /// <param name="conversationId">The conversation id.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The summary, or <see langword="null"/> if the conversation does not exist.</returns>
-    Task<ConversationSummary?> GetByIdAsync(string conversationId, CancellationToken ct);
+    public Task<ConversationSummary?> GetByIdAsync(string conversationId, CancellationToken ct);
 }
 
 /// <summary>
@@ -58,7 +58,7 @@ public interface ITranscriptStore
     /// <param name="message">The message record (its <c>Id</c> makes the upsert idempotent).</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the append is done.</returns>
-    Task AppendAsync(MessageRecord message, CancellationToken ct);
+    public Task AppendAsync(MessageRecord message, CancellationToken ct);
 
     /// <summary>Reads a page of the transcript, ordered by index.</summary>
     /// <param name="conversationId">The conversation id.</param>
@@ -66,11 +66,11 @@ public interface ITranscriptStore
     /// <param name="limit">Max items per page.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A page of message records.</returns>
-    Task<Page<MessageRecord>> ReadAsync(string conversationId, string? cursor, int limit, CancellationToken ct);
+    public Task<Page<MessageRecord>> ReadAsync(string conversationId, string? cursor, int limit, CancellationToken ct);
 
     /// <summary>Deletes all messages of a conversation.</summary>
     /// <param name="conversationId">The conversation id.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the messages are deleted.</returns>
-    Task DeleteConversationAsync(string conversationId, CancellationToken ct);
+    public Task DeleteConversationAsync(string conversationId, CancellationToken ct);
 }

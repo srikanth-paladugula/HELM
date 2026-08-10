@@ -34,13 +34,13 @@ public interface IPkceStore
     /// <param name="verifier">The PKCE code verifier.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when saved.</returns>
-    Task SaveAsync(string state, string verifier, CancellationToken ct);
+    public Task SaveAsync(string state, string verifier, CancellationToken ct);
 
     /// <summary>Takes (and removes) the verifier for a state.</summary>
     /// <param name="state">The signed state value.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The verifier, or <see langword="null"/> if absent.</returns>
-    Task<string?> TakeAsync(string state, CancellationToken ct);
+    public Task<string?> TakeAsync(string state, CancellationToken ct);
 }
 
 /// <summary>An in-memory <see cref="IPkceStore"/> (per-replica; swap for a distributed cache at scale).</summary>

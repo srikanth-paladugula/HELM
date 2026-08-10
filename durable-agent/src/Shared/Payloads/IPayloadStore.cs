@@ -14,11 +14,11 @@ public interface IPayloadStore
     /// <param name="contentType">The MIME content type.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A payload reference to the content.</returns>
-    Task<PayloadRef> PackAsync(string content, string contentType, CancellationToken ct);
+    public Task<PayloadRef> PackAsync(string content, string contentType, CancellationToken ct);
 
     /// <summary>Unpacks a <see cref="PayloadRef"/> back to its string content.</summary>
     /// <param name="pref">The payload reference.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The content.</returns>
-    Task<string> UnpackAsync(PayloadRef pref, CancellationToken ct);
+    public Task<string> UnpackAsync(PayloadRef pref, CancellationToken ct);
 }

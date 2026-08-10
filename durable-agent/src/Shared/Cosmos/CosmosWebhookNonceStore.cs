@@ -56,8 +56,8 @@ public sealed class CosmosWebhookNonceStore : IWebhookNonceStore
     /// <param name="DeliveryId">The provider-supplied delivery id.</param>
     /// <param name="Ttl">TTL in seconds; Cosmos deletes the document after this interval.</param>
     private sealed record NonceDoc(
-        [property: JsonPropertyName("id")]    string Id,
+        [property: JsonPropertyName("id")] string Id,
         [property: JsonPropertyName("source")] string Source,
         [property: JsonPropertyName("deliveryId")] string DeliveryId,
-        [property: JsonPropertyName("ttl")]   int Ttl);
+        [property: JsonPropertyName("ttl")] int Ttl);
 }

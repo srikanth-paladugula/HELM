@@ -14,18 +14,18 @@ public interface IProgressStore
     /// <param name="progress">The progress event (its <c>Id</c> makes the upsert idempotent).</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the append is done.</returns>
-    Task AppendAsync(ProgressEvent progress, CancellationToken ct);
+    public Task AppendAsync(ProgressEvent progress, CancellationToken ct);
 
     /// <summary>Lists progress events for a conversation with <c>Seq &gt; afterSeq</c>, ordered ascending.</summary>
     /// <param name="conversationId">The conversation id.</param>
     /// <param name="afterSeq">Return only events after this sequence (0 for all).</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The ordered progress events.</returns>
-    Task<IReadOnlyList<ProgressEvent>> ListAsync(string conversationId, long afterSeq, CancellationToken ct);
+    public Task<IReadOnlyList<ProgressEvent>> ListAsync(string conversationId, long afterSeq, CancellationToken ct);
 
     /// <summary>Deletes all progress for a conversation (GDPR purge, §F).</summary>
     /// <param name="conversationId">The conversation id.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the delete is done.</returns>
-    Task DeleteConversationAsync(string conversationId, CancellationToken ct);
+    public Task DeleteConversationAsync(string conversationId, CancellationToken ct);
 }

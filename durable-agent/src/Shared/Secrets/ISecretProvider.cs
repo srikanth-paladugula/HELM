@@ -13,18 +13,18 @@ public interface ISecretProvider
     /// <param name="name">The Key Vault secret name (from <c>SecretNames</c>).</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The secret value, or <see langword="null"/> when absent.</returns>
-    Task<string?> GetAsync(string name, CancellationToken ct);
+    public Task<string?> GetAsync(string name, CancellationToken ct);
 
     /// <summary>Gets a required secret value, throwing when it is absent.</summary>
     /// <param name="name">The Key Vault secret name (from <c>SecretNames</c>).</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The secret value.</returns>
-    Task<string> GetRequiredAsync(string name, CancellationToken ct);
+    public Task<string> GetRequiredAsync(string name, CancellationToken ct);
 
     /// <summary>
     /// Forces the cached value for the named secret to be evicted immediately so the next call
     /// fetches a fresh value from Key Vault. Use this after a forced rotation or security event.
     /// </summary>
     /// <param name="name">The Key Vault secret name (from <c>SecretNames</c>).</param>
-    void Invalidate(string name);
+    public void Invalidate(string name);
 }

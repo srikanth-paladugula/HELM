@@ -21,13 +21,13 @@ public interface IWebPubSubPublisher
     /// <param name="json">The JSON payload.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when published.</returns>
-    Task PublishToGroupAsync(string group, string json, CancellationToken ct);
+    public Task PublishToGroupAsync(string group, string json, CancellationToken ct);
 
     /// <summary>Mints a client access URL scoped to a conversation's group (spec §6.4).</summary>
     /// <param name="conversationId">The conversation id.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The scoped client access.</returns>
-    Task<WebPubSubClientAccess> NegotiateAsync(string conversationId, CancellationToken ct);
+    public Task<WebPubSubClientAccess> NegotiateAsync(string conversationId, CancellationToken ct);
 }
 
 /// <summary>

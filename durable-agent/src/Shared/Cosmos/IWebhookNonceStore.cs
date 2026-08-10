@@ -19,5 +19,5 @@ public interface IWebhookNonceStore
     /// <see langword="true"/> when the delivery id is new (not a replay); <see langword="false"/>
     /// when the id was already seen within the TTL window.
     /// </returns>
-    Task<bool> TryRecordAsync(string source, string deliveryId, TimeSpan ttl, CancellationToken ct);
+    public Task<bool> TryRecordAsync(string source, string deliveryId, TimeSpan ttl, CancellationToken ct);
 }

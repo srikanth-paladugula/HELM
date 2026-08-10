@@ -11,13 +11,13 @@ public interface ITokenLeaseGate
     /// <param name="oid">Entra object id of the user.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns><see langword="true"/> if the lease was acquired.</returns>
-    Task<bool> TryAcquireAsync(string oid, CancellationToken ct);
+    public Task<bool> TryAcquireAsync(string oid, CancellationToken ct);
 
     /// <summary>Releases the refresh lease for a user.</summary>
     /// <param name="oid">Entra object id of the user.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the lease is released.</returns>
-    Task ReleaseAsync(string oid, CancellationToken ct);
+    public Task ReleaseAsync(string oid, CancellationToken ct);
 }
 
 /// <summary>
@@ -30,7 +30,7 @@ public interface IGitHubTokenRefresher
     /// <param name="oid">Entra object id of the user.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The freshly issued access token.</returns>
-    Task<string> RefreshAsync(string oid, CancellationToken ct);
+    public Task<string> RefreshAsync(string oid, CancellationToken ct);
 }
 
 /// <summary>
@@ -43,5 +43,5 @@ public interface ITokenBroker
     /// <param name="oid">Entra object id of the user.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A valid GitHub access token.</returns>
-    Task<string> GetUsableTokenAsync(string oid, CancellationToken ct);
+    public Task<string> GetUsableTokenAsync(string oid, CancellationToken ct);
 }
