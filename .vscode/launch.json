@@ -2,6 +2,16 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "UI (Edge)",
+      "type": "msedge",
+      "request": "launch",
+      "preLaunchTask": "agent-ui: dev",
+      "url": "http://localhost:4173",
+      "webRoot": "${workspaceFolder}/agent-ui",
+      "userDataDir": "${env:TEMP}/helm-edge-debug-profile",
+      "timeout": 30000
+    },
+    {
       "name": "durable-agent: api",
       "type": "coreclr",
       "request": "launch",
@@ -27,16 +37,6 @@
         "DOTNET_ENVIRONMENT": "Development"
       },
       "console": "internalConsole"
-    },
-    {
-      "name": "agent-ui: dev",
-      "type": "msedge",
-      "request": "launch",
-      "preLaunchTask": "agent-ui: dev",
-      "url": "http://localhost:4173",
-      "webRoot": "${workspaceFolder}/agent-ui",
-      "userDataDir": "${env:TEMP}/helm-edge-debug-profile",
-      "timeout": 30000
     }
   ],
   "compounds": [
@@ -51,7 +51,7 @@
     {
       "name": "run all (ui + api + worker)",
       "configurations": [
-        "agent-ui: dev",
+        "UI (Edge)",
         "durable-agent: api",
         "durable-agent: worker"
       ],

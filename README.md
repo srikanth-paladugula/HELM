@@ -1,25 +1,15 @@
----
-title: HELM
-description: Durable execution and lifecycle management for reliable, long-running AI agents
----
+# HELM
 
-> Harness for Agent Execution & Lifecycle Management: a production-ready durable
-> harness for short-running and long-running agents.
+> Harness for Agent Execution & Lifecycle Management
 
 [![CI configured](https://img.shields.io/badge/CI-configured-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 [![CodeQL enabled](https://img.shields.io/badge/CodeQL-enabled-2EA44F?logo=github&logoColor=white)](.github/workflows/codeql.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=20232A)
-![Azure](https://img.shields.io/badge/Azure-Ready-0078D4?logo=microsoftazure&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/mit)
 
-HELM is a durable runtime for agentic AI. It keeps multi-step workflows reliable
-across process failures, restarts, transient dependencies, and long waits.
-Agent progress is checkpointed as replayable events, durable state is persisted,
-and interrupted execution resumes from the last committed step.
-
-Whether an agent runs for seconds or spans days, HELM provides the execution,
-security, and operational foundation needed to keep it on course.
+HELM is an execution platform for agentic AI. It checkpoints multi-step workflows,
+persists state, and resumes interrupted work across failures, restarts, and long
+waits, with security and observability built in.
 
 ## ✨ Features of the HELM platform
 
@@ -57,7 +47,7 @@ dotnet test -c Release /p:CollectCoverage=true /p:Threshold=70 /p:ThresholdType=
 dotnet format --verify-no-changes --severity error
 ```
 
-## 🛰️ Sample agent reference: Orbit
+## 🛰️ Orbit: Durable AI Agent
 
 Orbit is the reference agent built on the HELM platform in this repository. Its
 backend lives in [`durable-agent/`](durable-agent/), and its React client lives in
@@ -65,7 +55,7 @@ backend lives in [`durable-agent/`](durable-agent/), and its React client lives 
 real-time response streaming, per-user authentication, durable approval waits,
 conversation history, and MCP-backed tool execution.
 
-![Orbit, the sample agent built with HELM](agent-ui/src/assets/hero.png)
+[![Orbit sign-in and durable workspace presented side by side](docs/assets/orbit-showcase.png)](docs/assets/orbit-showcase.png)
 
 Use Orbit as a working example when designing a new HELM agent. Start with its
 contracts and orchestrators, replace or extend the agent profile and MCP tools for
