@@ -1,0 +1,8 @@
+# Required reviewers route here (pair with a branch ruleset that requires CODEOWNERS review).
+*                       @your-org/durable-agent-maintainers
+/durable-agent/src/Worker/Orchestrators/  @your-org/durable-agent-core   # determinism-critical
+/durable-agent/src/Linking/           @your-org/security                       # OAuth/token handling
+/durable-agent/infra/                 @your-org/platform
+/durable-agent/docs/                  @your-org/durable-agent-maintainers
+/agent-ui/               @your-org/durable-agent-maintainers
+.github/                @your-org/platform

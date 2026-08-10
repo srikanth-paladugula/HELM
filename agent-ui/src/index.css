@@ -1,0 +1,674 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import 'tailwindcss';
+
+/* ============================================================================
+   Durable Agent — design tokens
+   Four themes: two light (daylight, meadow) + two dark (midnight, carbon).
+   Each theme sets the same semantic variables so components stay theme-agnostic.
+   ========================================================================== */
+
+:root {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, monospace;
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---- Light · Daylight (cool neutral + indigo) ---------------------------- */
+:root,
+[data-theme='daylight'] {
+  color-scheme: light;
+
+  --bg: #f5f6fb;
+  --bg-glow-1: rgba(99, 102, 241, 0.14);
+  --bg-glow-2: rgba(45, 212, 191, 0.1);
+
+  --surface: #ffffff;
+  --surface-2: #f2f4fa;
+  --surface-3: #e9ecf6;
+
+  --border: #e6e8f2;
+  --border-strong: #d5d9e8;
+
+  --text: #1a1d2b;
+  --text-muted: #5a6076;
+  --text-subtle: #8b90a4;
+
+  --accent: #6366f1;
+  --accent-hover: #5457e6;
+  --accent-press: #4649cf;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(99, 102, 241, 0.12);
+  --accent-ring: rgba(99, 102, 241, 0.35);
+
+  --user-from: #6366f1;
+  --user-to: #7c74f6;
+  --user-text: #ffffff;
+
+  --agent-surface: #f5f6fc;
+  --agent-border: #e6e8f2;
+
+  --danger: #dc2626;
+  --danger-surface: #fef2f2;
+  --danger-border: #f6cccc;
+  --danger-text: #a12626;
+
+  --shadow-1: 0 1px 2px rgba(21, 24, 40, 0.06), 0 8px 24px -18px rgba(21, 24, 40, 0.4);
+  --shadow-2: 0 24px 70px -32px rgba(30, 33, 63, 0.4);
+}
+
+/* ---- Light · Meadow (warm sand + emerald) -------------------------------- */
+[data-theme='meadow'] {
+  color-scheme: light;
+
+  --bg: #f7f5f0;
+  --bg-glow-1: rgba(16, 185, 129, 0.14);
+  --bg-glow-2: rgba(234, 179, 8, 0.1);
+
+  --surface: #fffdf9;
+  --surface-2: #f1ede4;
+  --surface-3: #e8e2d6;
+
+  --border: #e9e2d4;
+  --border-strong: #dbd2c0;
+
+  --text: #2a2721;
+  --text-muted: #6c6556;
+  --text-subtle: #9a9282;
+
+  --accent: #0f9d76;
+  --accent-hover: #0c8a67;
+  --accent-press: #0a7355;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(15, 157, 118, 0.13);
+  --accent-ring: rgba(15, 157, 118, 0.32);
+
+  --user-from: #0f9d76;
+  --user-to: #17b083;
+  --user-text: #ffffff;
+
+  --agent-surface: #f5f1e9;
+  --agent-border: #e9e2d4;
+
+  --danger: #c2410c;
+  --danger-surface: #fdf3ee;
+  --danger-border: #f2d4c2;
+  --danger-text: #9a3b12;
+
+  --shadow-1: 0 1px 2px rgba(60, 50, 30, 0.06), 0 8px 24px -18px rgba(60, 50, 30, 0.35);
+  --shadow-2: 0 24px 70px -32px rgba(70, 58, 34, 0.35);
+}
+
+/* ---- Dark · Midnight (deep navy + soft indigo) --------------------------- */
+[data-theme='midnight'] {
+  color-scheme: dark;
+
+  --bg: #0e1017;
+  --bg-glow-1: rgba(129, 140, 248, 0.18);
+  --bg-glow-2: rgba(56, 189, 248, 0.12);
+
+  --surface: #171a24;
+  --surface-2: #1e2230;
+  --surface-3: #262b3b;
+
+  --border: #262b3a;
+  --border-strong: #333a50;
+
+  --text: #e8eaf3;
+  --text-muted: #9aa1ba;
+  --text-subtle: #6b7288;
+
+  --accent: #818cf8;
+  --accent-hover: #99a2fb;
+  --accent-press: #6f7af0;
+  --accent-contrast: #10121b;
+  --accent-soft: rgba(129, 140, 248, 0.16);
+  --accent-ring: rgba(129, 140, 248, 0.45);
+
+  --user-from: #6366f1;
+  --user-to: #8b7ff8;
+  --user-text: #f4f4ff;
+
+  --agent-surface: #1c2030;
+  --agent-border: #2a3044;
+
+  --danger: #f87171;
+  --danger-surface: rgba(248, 113, 113, 0.1);
+  --danger-border: rgba(248, 113, 113, 0.28);
+  --danger-text: #fca5a5;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px -20px rgba(0, 0, 0, 0.8);
+  --shadow-2: 0 30px 80px -40px rgba(0, 0, 0, 0.85);
+}
+
+/* ---- Dark · Carbon (neutral charcoal + teal) ----------------------------- */
+[data-theme='carbon'] {
+  color-scheme: dark;
+
+  --bg: #0b0c0e;
+  --bg-glow-1: rgba(45, 212, 191, 0.16);
+  --bg-glow-2: rgba(129, 140, 248, 0.1);
+
+  --surface: #151619;
+  --surface-2: #1c1e22;
+  --surface-3: #24272c;
+
+  --border: #26292f;
+  --border-strong: #363a41;
+
+  --text: #e9ebee;
+  --text-muted: #9ba1a9;
+  --text-subtle: #6a7079;
+
+  --accent: #2dd4bf;
+  --accent-hover: #52ddcb;
+  --accent-press: #21bda9;
+  --accent-contrast: #06100e;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-ring: rgba(45, 212, 191, 0.4);
+
+  --user-from: #14b8a6;
+  --user-to: #2dd4bf;
+  --user-text: #04120f;
+
+  --agent-surface: #191b1f;
+  --agent-border: #292c32;
+
+  --danger: #f87171;
+  --danger-surface: rgba(248, 113, 113, 0.1);
+  --danger-border: rgba(248, 113, 113, 0.26);
+  --danger-text: #fca5a5;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px -20px rgba(0, 0, 0, 0.8);
+  --shadow-2: 0 30px 80px -40px rgba(0, 0, 0, 0.85);
+}
+
+/* ============================================================================
+   Design language overrides (radius + elevation)
+   Applied via [data-design] on <html>; placed after theme blocks so equal-
+   specificity shadow/radius overrides win regardless of the active theme.
+   ========================================================================== */
+[data-design='fluent'] {
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-1: 0 0.6px 1.8px rgba(0, 0, 0, 0.1), 0 3.2px 7.2px rgba(0, 0, 0, 0.13);
+  --shadow-2: 0 3.6px 10.8px rgba(0, 0, 0, 0.11), 0 12.8px 28.8px rgba(0, 0, 0, 0.18);
+}
+
+[data-design='material'] {
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow-1: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-2: 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12), 0 5px 5px -3px rgba(0, 0, 0, 0.2);
+}
+
+[data-design='carbon'] {
+  --radius-sm: 2px;
+  --radius: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.16);
+  --shadow-2: 0 4px 14px -3px rgba(0, 0, 0, 0.32);
+}
+
+[data-design='flat'] {
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --shadow-1: none;
+  --shadow-2: none;
+}
+
+/* Component radius/elevation overrides for non-default designs. Many surfaces use
+   Tailwind `rounded-*` utilities, so the design radius vars alone wouldn't reach them;
+   these attribute-scoped rules (specificity 0,3,0) win over the utilities and the base
+   component classes, making the selected design language visibly apply everywhere. */
+:root:not([data-design='current']) .panel {
+  border-radius: var(--radius-lg);
+}
+:root:not([data-design='current']) .bubble {
+  border-radius: var(--radius-lg);
+}
+:root:not([data-design='current']) .composer {
+  border-radius: var(--radius-lg);
+}
+:root:not([data-design='current']) .session-item,
+:root:not([data-design='current']) .btn-primary,
+:root:not([data-design='current']) .btn-soft,
+:root:not([data-design='current']) .btn-ghost,
+:root:not([data-design='current']) .chip,
+:root:not([data-design='current']) .brand-mark {
+  border-radius: var(--radius);
+}
+:root:not([data-design='current']) .icon-btn,
+:root:not([data-design='current']) .avatar {
+  border-radius: var(--radius-sm);
+}
+:root:not([data-design='current']) .btn-primary {
+  box-shadow: var(--shadow-1);
+}
+
+
+/* ============================================================================
+   Base
+   ========================================================================== */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--text);
+    background-color: var(--bg);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+}
+
+/* ============================================================================
+   Reusable components
+   ========================================================================== */
+@layer components {
+  .app-shell {
+    min-height: 100dvh;
+    background:
+      radial-gradient(120% 120% at 12% -10%, var(--bg-glow-1) 0%, transparent 42%),
+      radial-gradient(120% 120% at 100% 110%, var(--bg-glow-2) 0%, transparent 48%),
+      var(--bg);
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-2);
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--user-from), var(--user-to));
+    color: var(--user-text);
+    box-shadow: 0 8px 20px -10px var(--accent-ring);
+  }
+
+  /* ---- Buttons ---------------------------------------------------------- */
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    transition: background 0.18s var(--ease), transform 0.12s var(--ease), box-shadow 0.18s var(--ease);
+    box-shadow: 0 10px 24px -14px var(--accent-ring);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+  .btn-primary:active:not(:disabled) {
+    background: var(--accent-press);
+    transform: translateY(1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-soft {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    transition: background 0.18s var(--ease), border-color 0.18s var(--ease);
+  }
+  .btn-soft:hover:not(:disabled) {
+    background: var(--surface-3);
+    border-color: var(--border-strong);
+  }
+
+  .btn-ghost {
+    color: var(--text-muted);
+    transition: background 0.18s var(--ease), color 0.18s var(--ease);
+  }
+  .btn-ghost:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
+  }
+  .icon-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  /* ---- Sidebar sessions -------------------------------------------------- */
+  .session-item {
+    border: 1px solid transparent;
+    background: transparent;
+    transition: background 0.16s var(--ease), border-color 0.16s var(--ease);
+  }
+  .session-item:hover {
+    background: var(--surface-2);
+    border-color: var(--border);
+  }
+  .session-item[data-active='true'] {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  .chip {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  /* ---- Message bubbles --------------------------------------------------- */
+  .bubble {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+    animation: bubble-in 0.32s var(--ease) both;
+  }
+  .bubble--user {
+    background: linear-gradient(135deg, var(--user-from), var(--user-to));
+    color: var(--user-text);
+    border-bottom-right-radius: 6px;
+  }
+  .bubble--agent {
+    background: var(--agent-surface);
+    border: 1px solid var(--agent-border);
+    color: var(--text);
+    border-bottom-left-radius: 6px;
+  }
+  .bubble--system {
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-muted);
+  }
+
+  .avatar {
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .avatar--agent {
+    background: linear-gradient(135deg, var(--user-from), var(--user-to));
+    color: var(--user-text);
+  }
+  .avatar--user {
+    background: var(--surface-3);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* ---- Composer & fields ------------------------------------------------- */
+  .composer {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  }
+  .composer:focus-within {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .field {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius);
+    transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  }
+  .field:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .surface-note {
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-muted);
+  }
+
+  .danger-note {
+    background: var(--danger-surface);
+    border: 1px solid var(--danger-border);
+    color: var(--danger-text);
+  }
+
+  /* ---- Theme menu -------------------------------------------------------- */
+  .menu-pop {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-2);
+    animation: pop-in 0.16s var(--ease) both;
+  }
+  .theme-option {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    transition: background 0.14s var(--ease), border-color 0.14s var(--ease);
+  }
+  .theme-option:hover {
+    background: var(--surface-2);
+  }
+  .theme-option[data-active='true'] {
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+    background: var(--accent-soft);
+  }
+
+  /* ---- Scroll areas ------------------------------------------------------ */
+  .scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .scroll-area::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scroll-area::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+  .scroll-area::-webkit-scrollbar-thumb:hover {
+    background: var(--text-subtle);
+    background-clip: padding-box;
+  }
+}
+
+/* ============================================================================
+   Animations
+   ========================================================================== */
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--text-subtle);
+  animation: typing 1.2s var(--ease) infinite;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* ---- Login ambient orbits (durable · reliable · long-running) ------------ */
+/* Small nodes orbit a steadily pulsing core: an always-on agent looping
+   reliably. Ambient only — sits behind the login card. Colors come entirely
+   from the active theme palette (--accent / --accent-ring / --border). */
+@layer components {
+  .login-orbits {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0.55;
+  }
+
+  .login-orbits__field {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .login-core {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--accent);
+    animation: login-core-pulse 3.4s var(--ease) infinite;
+  }
+
+  .login-orbit {
+    position: absolute;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  .login-orbit--spin {
+    animation: login-spin linear infinite;
+  }
+
+  .login-orbit--rev {
+    animation: login-spin-rev linear infinite;
+  }
+
+  .login-orbit__node {
+    position: absolute;
+    top: -5px;
+    left: calc(50% - 5px);
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 14px 3px var(--accent-ring);
+  }
+
+  .login-orbit__node--sm {
+    top: -3.5px;
+    left: calc(50% - 3.5px);
+    width: 7px;
+    height: 7px;
+  }
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes login-spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes login-core-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+    box-shadow: 0 0 0 4px var(--accent-ring), 0 0 28px 4px var(--accent-ring);
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+    box-shadow: 0 0 0 9px var(--accent-ring), 0 0 52px 10px var(--accent-ring);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Keep the ambient login orbits alive, but slow and gentle for comfort. */
+  .login-orbit--spin {
+    animation: login-spin 60s linear infinite !important;
+  }
+  .login-orbit--rev {
+    animation: login-spin-rev 75s linear infinite !important;
+  }
+  .login-core {
+    animation: login-core-pulse 5s var(--ease) infinite !important;
+  }
+}
+

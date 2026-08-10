@@ -1,0 +1,59 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "durable-agent: api",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build + free-ports",
+      "program": "${workspaceFolder}/durable-agent/src/Api/bin/Debug/net10.0/DurableAgent.Api.dll",
+      "cwd": "${workspaceFolder}/durable-agent/src/Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      }
+    },
+    {
+      "name": "durable-agent: worker",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build + free-ports",
+      "program": "${workspaceFolder}/durable-agent/src/Worker/bin/Debug/net10.0/DurableAgent.Worker.dll",
+      "cwd": "${workspaceFolder}/durable-agent/src/Worker",
+      "env": {
+        "DOTNET_ENVIRONMENT": "Development"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "name": "agent-ui: dev",
+      "type": "msedge",
+      "request": "launch",
+      "preLaunchTask": "agent-ui: dev",
+      "url": "http://localhost:4173",
+      "webRoot": "${workspaceFolder}/agent-ui"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "durable-agent (api + worker)",
+      "configurations": [
+        "durable-agent: api",
+        "durable-agent: worker"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "run all (ui + api + worker)",
+      "configurations": [
+        "agent-ui: dev",
+        "durable-agent: api",
+        "durable-agent: worker"
+      ],
+      "stopAll": true
+    }
+  ]
+}

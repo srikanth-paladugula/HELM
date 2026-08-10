@@ -1,0 +1,24 @@
+# azure.yaml — Azure Developer CLI (azd) entrypoint (spec §2/§19).
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: durable-agent
+metadata:
+  template: durable-agent@0.1.0
+
+infra:
+  provider: bicep
+  path: infra
+  module: main
+
+services:
+  agent-api:
+    project: src/Api
+    language: dotnet
+    host: containerapp
+  agent-worker:
+    project: src/Worker
+    language: dotnet
+    host: containerapp
+  mcp-graph:
+    project: src/Mcp.Graph
+    language: dotnet
+    host: containerapp

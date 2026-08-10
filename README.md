@@ -11,6 +11,15 @@ and execution resumes exactly where it left off — automatically.
 
 Whether your agents run for seconds or span days, HELM keeps them on course.
 
+## Run it locally
+New here? See **[LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md)** to go from a fresh clone to a running
+backend + web client against local emulators (no Azure required). Quick start:
+
+```pwsh
+./scripts/local-up.ps1     # start emulators + build + launch API, Worker, and UI
+./scripts/local-down.ps1   # stop everything
+```
+
 ## Features
 - **Durability**: Automatic state persistence and checkpointing ensure agents can recover from crashes, restarts, and transient failures without losing progress.
 - **Scalability**: Designed to handle both short-lived and long-running agents, HELM can manage complex workflows that span hours or even days.

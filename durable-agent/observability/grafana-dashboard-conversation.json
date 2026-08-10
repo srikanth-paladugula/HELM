@@ -1,0 +1,76 @@
+{
+  "__comment": "Conversation observability dashboard (spec §15.6). Azure Monitor data source over the App Insights workspace. Panels pivot on the correlation dimensions (§15.1) and the agent metrics (§15.3). Provisioned by infra/modules/grafana.bicep (Phase 11).",
+  "title": "Durable Agent — Conversation",
+  "uid": "durable-agent-conversation",
+  "schemaVersion": 39,
+  "tags": ["durable-agent", "observability"],
+  "templating": {
+    "list": [
+      { "name": "conversationId", "type": "textbox", "label": "Conversation Id", "query": "" }
+    ]
+  },
+  "panels": [
+    {
+      "title": "Prompt vs completion tokens",
+      "type": "timeseries",
+      "datasource": { "type": "grafana-azure-monitor-datasource" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "azureLogAnalytics": {
+            "query": "customMetrics | where name in ('copilot.prompt_tokens','copilot.completion_tokens') | where '$conversationId' == '' or customDimensions.conversationId == '$conversationId' | summarize sum(valueSum) by bin(timestamp, 5m), name | render timechart"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Compaction events",
+      "type": "stat",
+      "datasource": { "type": "grafana-azure-monitor-datasource" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "azureLogAnalytics": {
+            "query": "customMetrics | where name == 'agent_compaction_events' | where '$conversationId' == '' or customDimensions.conversationId == '$conversationId' | summarize sum(valueSum)"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Turn telemetry (correlated)",
+      "type": "table",
+      "datasource": { "type": "grafana-azure-monitor-datasource" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "azureLogAnalytics": {
+            "query": "customEvents | where name == 'TurnTelemetry' | where '$conversationId' == '' or customDimensions.conversationId == '$conversationId' | project timestamp, conversationId=customDimensions.conversationId, instanceId=customDimensions.instanceId, turnId=customDimensions.turnId, sessionId=customDimensions.sessionId, oid=customDimensions.oid | order by timestamp desc"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Unified trace (API → orchestrator → activity → Copilot → tool)",
+      "type": "traces",
+      "datasource": { "type": "grafana-azure-monitor-datasource" },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 18 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "azureLogAnalytics": {
+            "query": "union dependencies, requests | where '$conversationId' == '' or customDimensions.conversationId == '$conversationId' | project timestamp, operation_Id, name, duration, target | order by timestamp desc"
+          }
+        }
+      ],
+      "links": [
+        {
+          "title": "Open in Durable Task Scheduler dashboard",
+          "url": "${dtsDashboardBaseUrl}/instances/${__data.fields.instanceId}"
+        }
+      ]
+    }
+  ]
+}

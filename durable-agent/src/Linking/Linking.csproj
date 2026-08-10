@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>DurableAgent.Linking</RootNamespace>
+    <AssemblyName>DurableAgent.Linking</AssemblyName>
+  </PropertyGroup>
+
+  <!-- Linking maps the GitHub OAuth web-flow endpoints (§7); it is only pulled into the API web app. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Contracts\Contracts.csproj" />
+    <ProjectReference Include="..\Shared\Shared.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <RootNamespace>DurableAgent.Worker</RootNamespace>
+    <AssemblyName>DurableAgent.Worker</AssemblyName>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <UserSecretsId>dotnet-Worker-2dcb341a-ca3e-4e2d-aec0-349afd39b424</UserSecretsId>
+    <!-- LoggerMessage source-gen (CA1848) and log-arg guards (CA1873) are overkill for the host wiring. -->
+    <NoWarn>$(NoWarn);CA1848;CA1873</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.DurableTask.Client" />
+    <PackageReference Include="Microsoft.DurableTask.Client.AzureManaged" />
+    <PackageReference Include="Microsoft.DurableTask.Worker" />
+    <PackageReference Include="Microsoft.DurableTask.Worker.AzureManaged" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Contracts\Contracts.csproj" />
+    <ProjectReference Include="..\Shared\Shared.csproj" />
+  </ItemGroup>
+</Project>

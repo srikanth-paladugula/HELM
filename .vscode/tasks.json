@@ -1,0 +1,143 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build durable-agent",
+      "type": "shell",
+      "command": "dotnet build DurableAgent.slnx",
+      "options": {
+        "cwd": "${workspaceFolder}/durable-agent"
+      },
+      "problemMatcher": "$msCompile",
+      "group": "build",
+      "detail": "Build the Durable Agent solution."
+    },
+    {
+      "label": "free-ports",
+      "type": "shell",
+      "command": "foreach ($p in 4173,5052,7084) { Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Write-Host ('Freeing port ' + $p + ' PID ' + $_); Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue } }; exit 0",
+      "problemMatcher": [],
+      "presentation": {
+        "group": "run-all",
+        "panel": "shared",
+        "reveal": "silent"
+      },
+      "detail": "Kill any process still bound to the dev ports (agent-ui 4173, API 5052/7084)."
+    },
+    {
+      "label": "free-ui-port",
+      "type": "shell",
+      "command": "foreach ($p in 4173) { Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Write-Host ('Freeing port ' + $p + ' PID ' + $_); Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue } }; exit 0",
+      "problemMatcher": [],
+      "presentation": {
+        "group": "run-all",
+        "panel": "shared",
+        "reveal": "silent"
+      },
+      "detail": "Free only the agent-ui port (4173)."
+    },
+    {
+      "label": "free-api-ports",
+      "type": "shell",
+      "command": "foreach ($p in 5052,7084) { Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Write-Host ('Freeing port ' + $p + ' PID ' + $_); Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue } }; exit 0",
+      "problemMatcher": [],
+      "presentation": {
+        "group": "run-all",
+        "panel": "shared",
+        "reveal": "silent"
+      },
+      "detail": "Free only the API ports (5052/7084)."
+    },
+    {
+      "label": "agent-ui: dev",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/agent-ui"
+      },
+      "dependsOn": "free-ui-port",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".*VITE.*",
+          "endsPattern": ".*(Local|ready in).*"
+        }
+      },
+      "presentation": {
+        "group": "run-all",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "detail": "Start the React + Vite client (agent-ui)."
+    },
+    {
+      "label": "durable-agent: api",
+      "type": "shell",
+      "command": "dotnet run --project src/Api",
+      "options": {
+        "cwd": "${workspaceFolder}/durable-agent"
+      },
+      "dependsOn": "free-api-ports",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "group": "run-all",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "detail": "Start the Durable Agent minimal API (src/Api)."
+    },
+    {
+      "label": "durable-agent: worker",
+      "type": "shell",
+      "command": "dotnet run --project src/Worker",
+      "options": {
+        "cwd": "${workspaceFolder}/durable-agent"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "group": "run-all",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "detail": "Start the Durable Agent worker (src/Worker)."
+    },
+    {
+      "label": "durable-agent",
+      "dependsOn": [
+        "durable-agent: api",
+        "durable-agent: worker"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "detail": "Run the Durable Agent API and Worker together."
+    },
+    {
+      "label": "build + free-ports",
+      "dependsOn": [
+        "build durable-agent",
+        "free-api-ports"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": [],
+      "detail": "Build the solution, then free the API ports before launching."
+    },
+    {
+      "label": "run all",
+      "dependsOn": [
+        "agent-ui: dev",
+        "durable-agent: api",
+        "durable-agent: worker"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "detail": "Run agent-ui, the Durable Agent API, and the Worker together."
+    }
+  ]
+}

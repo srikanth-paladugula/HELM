@@ -1,0 +1,60 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: durable-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet restore
+      - name: Format check
+        run: dotnet format --verify-no-changes --severity error
+      - name: Build (TreatWarningsAsErrors via Directory.Build.props)
+        run: dotnet build --no-restore -c Release
+      # Coverage GATE — coverlet fails the build below the line threshold.
+      - name: Test + coverage gate
+        run: >
+          dotnet test --no-build -c Release
+          /p:CollectCoverage=true
+          /p:CoverletOutputFormat=cobertura
+          /p:Threshold=70
+          /p:ThresholdType=line
+          /p:ThresholdStat=total
+  markdownlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint docs
+        uses: DavidAnson/markdownlint-cli2-action@v16
+        with:
+          globs: "durable-agent/docs/**/*.md"
+  docs-drift:
+    # Fails if durable-agent/src/** or infra/** changed but durable-agent/docs/** was not updated (docs-in-PR gate).
+    # Skipped when the PR carries the 'docs-not-needed' label (legitimate no-doc changes, e.g. pure test refactors).
+    runs-on: ubuntu-latest
+    if: >
+      github.event_name == 'pull_request' &&
+      !contains(github.event.pull_request.labels.*.name, 'docs-not-needed')
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Require docs update on source/infra change
+        run: |
+          base="origin/${{ github.base_ref }}"
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          changed=$(git diff --name-only "$base"...HEAD)
+          if echo "$changed" | grep -qE '^durable-agent/(src|infra)/'; then
+            if ! echo "$changed" | grep -qE '^durable-agent/docs/'; then
+              echo "::error::Source/infra changed but durable-agent/docs/** was not updated. Update the spec/docs in this PR, or add the 'docs-not-needed' label if docs truly aren't needed." && exit 1
+            fi
+          fi

@@ -1,0 +1,29 @@
+name: "Copilot Setup Steps"
+# Pre-installs the toolchain so the Copilot coding agent's ephemeral env builds first-try.
+# Must live on the DEFAULT branch; the job MUST be named `copilot-setup-steps`.
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/copilot-setup-steps.yml"]
+  pull_request:
+    paths: [".github/workflows/copilot-setup-steps.yml"]
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: durable-agent
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore
+      - name: Build (warnings as errors)
+        run: dotnet build --no-restore -c Release
+      - name: dotnet info
+        run: dotnet --info

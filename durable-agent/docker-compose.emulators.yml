@@ -1,0 +1,46 @@
+# Local emulators for running the Durable Agent API/Worker without provisioning Azure.
+# Brings up Cosmos DB, Durable Task Scheduler, Azurite (Blob), and a Key Vault emulator.
+#
+#   docker compose -f docker-compose.emulators.yml up -d
+#
+# Endpoints (match src/Api/appsettings.Development.json):
+#   Cosmos DB      https://localhost:8081        (well-known emulator key)
+#   DTS            http://localhost:8080         (Authentication=None; dashboard http://localhost:8082)
+#   Key Vault      https://localhost:8443        (Lowkey Vault)
+#   Azurite Blob   http://127.0.0.1:10000/devstoreaccount1
+
+name: helm-agent-emulators
+
+services:
+  cosmos:
+    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview
+    container_name: helm-cosmos
+    ports:
+      - "8081:8081"
+      - "1234:1234"
+    environment:
+      - ENABLE_EXPLORER=true
+    restart: unless-stopped
+
+  dts:
+    image: mcr.microsoft.com/dts/dts-emulator:latest
+    container_name: helm-dts
+    ports:
+      - "8080:8080"   # gRPC/HTTP endpoint (Authentication=None)
+      - "8082:8082"   # scheduler dashboard
+    restart: unless-stopped
+
+  keyvault:
+    image: nagyesta/lowkey-vault:7.3.37
+    container_name: helm-keyvault
+    ports:
+      - "8443:8443"
+    restart: unless-stopped
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: helm-azurite
+    command: azurite --blobHost 0.0.0.0 --blobPort 10000 --skipApiVersionCheck
+    ports:
+      - "10000:10000"
+    restart: unless-stopped

@@ -55,3 +55,21 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Code coverage (coverlet / CI coverage gate)
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# Visual Studio / Rider IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Local environment overrides (backend). Committed appsettings.Development.json is intentional.
+.env.local
+.env.*.local
+
+# macOS
+.DS_Store

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Api/Api.csproj" />
+    <Project Path="src/Linking/Linking.csproj" />
+    <Project Path="src/Mcp.Graph/Mcp.Graph.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+</Solution>

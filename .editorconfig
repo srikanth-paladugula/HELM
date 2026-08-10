@@ -1,0 +1,9 @@
+root = true
+[*.cs]
+indent_style = space
+indent_size = 4
+dotnet_diagnostic.severity = warning
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_style_require_accessibility_modifiers = always:warning
+[*.{md,yml,yaml,json,bicep}]
+indent_size = 2

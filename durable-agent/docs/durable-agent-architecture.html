@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Durable Agent Architecture — Copilot SDK + Azure Durable Task Scheduler</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #111a2e;
+    --panel2: #16213d;
+    --line: #2a3a5c;
+    --text: #e6ecff;
+    --muted: #8aa0c8;
+    --accent: #5aa9ff;
+    --azure: #2a7fff;
+    --azure-2: #1a5fbf;
+    --gh: #2ea043;
+    --gh-2: #1f7a32;
+    --sec: #ff9a3c;
+    --sec-2: #cc6f1f;
+    --obs: #b07cff;
+    --obs-2: #7a4dd1;
+    --warn: #ff5d6c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: linear-gradient(180deg, #060b18 0%, #0b1220 100%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    padding: 32px;
+    min-height: 100vh;
+  }
+  h1 {
+    margin: 0 0 4px 0;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    font-size: 24px;
+  }
+  div.sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 16px 0 24px 0;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .legend .item { display: flex; align-items: center; gap: 8px; }
+  .sw {
+    width: 14px; height: 14px; border-radius: 3px; display: inline-block;
+  }
+  .sw.azure { background: var(--azure); }
+  .sw.gh    { background: var(--gh); }
+  .sw.sec   { background: var(--sec); }
+  .sw.obs   { background: var(--obs); }
+  .sw.flow-control { background: var(--accent); }
+  .sw.flow-data { background: #fff; }
+  .sw.flow-secret { background: var(--warn); }
+
+  .diagram-wrap {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+  svg { display: block; }
+
+  .notes {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .note {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .note h3 { margin: 0 0 8px 0; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.6px;}
+  .note p { margin: 0; font-size: 13px; line-height: 1.55; color: #cdd6ee;}
+  .note ul { margin: 4px 0 0 18px; padding: 0; font-size: 13px; color: #cdd6ee;}
+  .note ul li { margin: 2px 0;}
+  code { background: #1c2949; padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #c7d6ff;}
+
+  /* ===== multi-view tabs ===== */
+  .tabs { display:flex; gap:8px; margin:8px 0 20px; flex-wrap:wrap; }
+  .tab-btn { background: var(--panel2); color: var(--text); border:1px solid var(--line); padding:9px 18px; border-radius:8px; cursor:pointer; font-size:13px; font-family:inherit; }
+  .tab-btn:hover { border-color: var(--accent); }
+  .tab-btn.active { background: var(--azure); border-color: var(--azure); color:#fff; font-weight:600; }
+  .view { display:none; }
+  .view.active { display:block; }
+
+  /* ===== high-level view ===== */
+  .hl-wrap { display:grid; grid-template-columns: 1.7fr 1fr; gap:20px; align-items:start; }
+  @media (max-width: 900px){ .hl-wrap { grid-template-columns:1fr; } }
+  .hl-flow { display:flex; flex-direction:column; }
+  .hl-node { background: var(--panel2); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:10px; padding:14px 18px; }
+  .hl-node .badge2 { font-size:10px; letter-spacing:1px; color: var(--muted); text-transform:uppercase; }
+  .hl-node h4 { margin:2px 0 4px; font-size:15px; }
+  .hl-node p { margin:0; font-size:12.5px; line-height:1.5; color:#cdd6ee; }
+  .hl-arrow { text-align:center; color: var(--accent); font-size:18px; margin:6px 0; }
+  .hl-node.edge { border-left-color:#2a7fff; }
+  .hl-node.gh { border-left-color: var(--gh); }
+  .hl-side { display:flex; flex-direction:column; gap:12px; }
+  .hl-side h3 { margin:6px 0 0; font-size:11px; letter-spacing:1px; color: var(--muted); text-transform:uppercase; }
+  .hl-card { border-radius:10px; padding:12px 14px; border:1px solid var(--line); background: var(--panel); }
+  .hl-card h4 { margin:0 0 4px; font-size:13px; }
+  .hl-card p { margin:0; font-size:11.5px; line-height:1.45; color: var(--muted); }
+  .hl-card.azure { border-left:5px solid var(--azure); }
+  .hl-card.gh { border-left:5px solid var(--gh); }
+  .hl-card.sec { border-left:5px solid var(--sec); }
+  .hl-card.obs { border-left:5px solid var(--obs); }
+  .hl-card.cosmos { border-left:5px solid #ffb454; background:#1b2340; }
+
+  /* ===== interaction flows view ===== */
+  .flows-intro { color: var(--muted); font-size:13px; margin: 0 0 16px; }
+  .flows-wrap { display:grid; grid-template-columns: repeat(2, 1fr); gap:16px; }
+  @media (max-width: 980px){ .flows-wrap { grid-template-columns:1fr; } }
+  .flow-card { background:#0f1a33; border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:10px; padding:14px 18px; }
+  .flow-card h4 { margin:0 0 8px; font-size:14px; color:#fff; }
+  .flow-card ul { margin:0; padding-left:18px; list-style:none; }
+  .flow-card ul li { font-size:12px; line-height:1.55; color:#cdd6ee; margin:3px 0; position:relative; }
+  .flow-card ul li::before { content:"▸"; color: var(--muted); position:absolute; left:-16px; }
+  .flow-card .fnote { margin-top:10px; font-size:11.5px; color: var(--muted); font-style:italic; }
+  .flow-card.stream { border-left-color:#5aa9ff; }
+  .flow-card.resume { border-left-color:#2ea043; }
+  .flow-card.steer  { border-left-color:#ff9a3c; }
+  .flow-card.hitl   { border-left-color:#b07cff; }
+  .flow-card.single { border-left-color:#5aa9ff; }
+  .flow-card.handoff{ border-left-color:#8aa0c8; }
+</style>
+</head>
+<body>
+
+<h1>Durable Agent Architecture</h1>
+<div class="sub">GitHub Copilot Chat SDK + Azure Durable Task Scheduler · per-user OAuth · Entra ID users · long-wait / human-in-loop / multi-agent · Cosmos DB conversation store · streaming / steering / cancel</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showView('high', this)">High-level view</button>
+  <button class="tab-btn" onclick="showView('detail', this)">Detailed · subcomponents</button>
+  <button class="tab-btn" onclick="showView('flows', this)">Interaction flows</button>
+</div>
+
+<div class="view active" id="view-high">
+  <div class="hl-wrap">
+    <div class="hl-flow">
+      <div class="hl-node"><span class="badge2">Clients</span><h4>End user · Approver · Operator · External webhooks</h4><p>Entra-authenticated users; webhooks HMAC-signed. UI: web · Teams · VS Code · custom.</p></div>
+      <div class="hl-arrow">▼</div>
+      <div class="hl-node edge"><span class="badge2">Edge</span><h4>Front Door + WAF → API Management</h4><p>TLS · WAF · rate limiting · Entra JWT validation.</p></div>
+      <div class="hl-arrow">▼</div>
+      <div class="hl-node"><span class="badge2">API tier</span><h4>Agent API — Azure Container Apps</h4><p>conversations · chat · steer / cancel · approvals · list / history / rename / delete · webhook ingress · streaming negotiate.</p></div>
+      <div class="hl-arrow">▼</div>
+      <div class="hl-node"><span class="badge2">Durable execution</span><h4>Azure Durable Task Scheduler</h4><p>One orchestration per conversation · durable waits (days–weeks) · replay history · built-in dashboard.</p></div>
+      <div class="hl-arrow">▼</div>
+      <div class="hl-node"><span class="badge2">Workers</span><h4>Agent Workers — Container Apps (KEDA)</h4><p>Orchestrators (deterministic) · entities (memory · idempotency · token lease) · activities (RunAgentTurn · PersistTranscript · NotifyApprover · …).</p></div>
+      <div class="hl-arrow">▼</div>
+      <div class="hl-node gh"><span class="badge2">Inner agent</span><h4>Copilot CLI fleet → Model + MCP tools</h4><p>Inner loop (LLM ↔ MCP tools) inside one sendAndWait. Per-user GitHub token. DTS never sees a tool call.</p></div>
+    </div>
+    <div class="hl-side">
+      <h3>Identity &amp; secrets</h3>
+      <div class="hl-card sec"><h4>Entra ID · GitHub OAuth · Key Vault</h4><p>User auth (Entra) · model auth (per-user GitHub) · secrets via ISecretProvider / ITokenBroker.</p></div>
+      <h3>Data</h3>
+      <div class="hl-card cosmos"><h4>★ Azure Cosmos DB — Conversation store</h4><p>conversations (list · metadata) + messages (full transcript). Written by PersistTranscript. Backs list / history / delete.</p></div>
+      <div class="hl-card azure"><h4>Storage</h4><p>Blob: payloads · audit · artifacts. Azure Files: CLI session state.</p></div>
+      <h3>Realtime &amp; integration</h3>
+      <div class="hl-card azure"><h4>Web PubSub — streaming</h4><p>Token stream (conv:{id}); steer / cancel side channel (ctrl:{id}).</p></div>
+      <div class="hl-card azure"><h4>Outbound HTTP + webhooks</h4><p>Typed clients · resilience · egress allow-list; HMAC webhook ingress.</p></div>
+      <h3>Observability</h3>
+      <div class="hl-card obs"><h4>App Insights · Grafana · DTS dashboard</h4><p>Unified trace · metrics · logs; control plane in the DTS dashboard.</p></div>
+      <h3>Platform &amp; infrastructure</h3>
+      <div class="hl-card azure"><h4>★ Azure Durable Task Scheduler (managed)</h4><p>Microsoft.DurableTask/schedulers · Dedicated SKU · task hubs (dev/test/prod) · history &amp; state store · autopurge · Entra RBAC (gRPC push).</p></div>
+      <div class="hl-card azure"><h4>Container Apps Environment</h4><p>VNet-integrated; hosts Agent API · Workers · Copilot CLI · MCP; KEDA autoscale.</p></div>
+      <div class="hl-card"><h4>Networking</h4><p>Private Endpoints (DTS · KV · Blob · Cosmos · Web PubSub · App Insights) · egress allow-list · Front Door + WAF + APIM.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="view-detail">
+<div class="legend">
+  <div class="item"><span class="sw azure"></span>Azure service</div>
+  <div class="item"><span class="sw gh"></span>GitHub / Copilot</div>
+  <div class="item"><span class="sw sec"></span>Identity / Secrets</div>
+  <div class="item"><span class="sw obs"></span>Observability</div>
+  <div class="item"><span class="sw flow-control"></span>Control flow</div>
+  <div class="item"><span class="sw flow-data"></span>Data flow</div>
+  <div class="item"><span class="sw flow-secret"></span>Secret access (never persisted in DTS history)</div>
+</div>
+
+<div class="diagram-wrap">
+<svg viewBox="0 0 1640 1980" width="1640" height="1980" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Durable Agent Architecture diagram">
+
+  <defs>
+    <!-- Arrow markers -->
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5aa9ff"/>
+    </marker>
+    <marker id="arrData" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+    </marker>
+    <marker id="arrSec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff5d6c"/>
+    </marker>
+
+    <!-- Card gradients -->
+    <linearGradient id="gAzure" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#1f4f9c"/>
+      <stop offset="100%" stop-color="#15376e"/>
+    </linearGradient>
+    <linearGradient id="gAzureLight" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#264a86"/>
+      <stop offset="100%" stop-color="#18305a"/>
+    </linearGradient>
+    <linearGradient id="gGh" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#2c7d3e"/>
+      <stop offset="100%" stop-color="#1c5128"/>
+    </linearGradient>
+    <linearGradient id="gSec" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#b56f25"/>
+      <stop offset="100%" stop-color="#7e4b15"/>
+    </linearGradient>
+    <linearGradient id="gObs" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#7a52c0"/>
+      <stop offset="100%" stop-color="#4e3387"/>
+    </linearGradient>
+    <linearGradient id="gNeutral" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#22304f"/>
+      <stop offset="100%" stop-color="#16213d"/>
+    </linearGradient>
+
+    <!-- Filter -->
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+
+    <!-- VNet boundary pattern -->
+    <pattern id="vnetHatch" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#2a3a5c" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <style><![CDATA[
+    .title  { font: 700 13px 'Segoe UI', sans-serif; fill: #fff; }
+    .sub    { font: 500 11px 'Segoe UI', sans-serif; fill: #cdd6ee; }
+    .small  { font: 500 10px 'Segoe UI', sans-serif; fill: #b8c4e0; }
+    .tiny   { font: 500 9px 'Segoe UI', sans-serif; fill: #92a3c6; }
+    .layer  { font: 600 11px 'Segoe UI', sans-serif; fill: #6f86b0; letter-spacing: 1.2px; }
+    .badge  { font: 700 9px 'Segoe UI', sans-serif; fill: #fff; }
+    .edge       { stroke: #5aa9ff; stroke-width: 1.6; fill: none; }
+    .edge.data  { stroke: #ffffff; stroke-width: 1.4; }
+    .edge.sec   { stroke: #ff5d6c; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .edge.async { stroke: #5aa9ff; stroke-width: 1.6; stroke-dasharray: 3 3; }
+    .edge-label { font: 600 10px 'Segoe UI', sans-serif; fill: #cdd6ee; }
+    .edge-label-bg { fill: #0b1220; }
+  ]]></style>
+
+  <!-- ============ VNet outer boundary ============ -->
+  <rect x="40" y="280" width="1260" height="1520" rx="14" fill="url(#vnetHatch)" stroke="#3b5180" stroke-dasharray="6 5" stroke-width="1.5" opacity="0.95"/>
+  <text x="58" y="305" class="layer">VNET · PRIVATE ENDPOINTS · NO PUBLIC EGRESS FOR DTS / KEY VAULT / STORAGE / COSMOS</text>
+
+  <!-- ============ LAYER 0: USERS / CLIENTS ============ -->
+  <text x="40" y="35" class="layer">CLIENTS</text>
+  <g filter="url(#shadow)">
+    <rect x="40" y="50" width="220" height="80" rx="8" fill="url(#gNeutral)" stroke="#3a4d75"/>
+    <text x="56" y="74" class="title">End User</text>
+    <text x="56" y="92" class="sub">Entra ID identity (Azure tenant)</text>
+    <text x="56" y="110" class="small">Web · Teams · VS Code · Custom UI</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="280" y="50" width="220" height="80" rx="8" fill="url(#gNeutral)" stroke="#3a4d75"/>
+    <text x="296" y="74" class="title">Approver</text>
+    <text x="296" y="92" class="sub">Manager / on-call</text>
+    <text x="296" y="110" class="small">Receives Teams card or email approval</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="520" y="50" width="220" height="80" rx="8" fill="url(#gNeutral)" stroke="#3a4d75"/>
+    <text x="536" y="74" class="title">External Webhook Sources</text>
+    <text x="536" y="92" class="sub">3rd-party SaaS, ITSM, build systems</text>
+    <text x="536" y="110" class="small">HMAC-signed → POST /webhooks/{source}</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="760" y="50" width="240" height="80" rx="8" fill="url(#gObs)" stroke="#9c7adf"/>
+    <text x="776" y="74" class="title">Operator / SRE</text>
+    <text x="776" y="92" class="sub">Entra ID · RBAC scoped to env</text>
+    <text x="776" y="110" class="small">Debug · pause · terminate · restart instances</text>
+  </g>
+
+  <!-- Identity providers (top right) -->
+  <g filter="url(#shadow)">
+    <rect x="1330" y="50" width="270" height="80" rx="8" fill="url(#gSec)" stroke="#c98a45"/>
+    <text x="1346" y="74" class="title">Entra ID (Microsoft Entra)</text>
+    <text x="1346" y="92" class="sub">OIDC / PKCE · issues user JWT</text>
+    <text x="1346" y="110" class="small">aud = Agent API app registration</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="1330" y="140" width="270" height="80" rx="8" fill="url(#gSec)" stroke="#c98a45"/>
+    <text x="1346" y="164" class="title">GitHub OAuth (Web Flow + PKCE)</text>
+    <text x="1346" y="182" class="sub">One-time account linking step</text>
+    <text x="1346" y="200" class="small">Returns per-user access + refresh token</text>
+  </g>
+
+  <!-- ============ LAYER 1: EDGE ============ -->
+  <text x="40" y="180" class="layer">EDGE</text>
+  <g filter="url(#shadow)">
+    <rect x="40" y="195" width="700" height="70" rx="8" fill="url(#gAzure)" stroke="#3878d1"/>
+    <text x="56" y="220" class="title">Azure Front Door + WAF  →  API Management (APIM)</text>
+    <text x="56" y="240" class="sub">TLS termination · DDoS · WAF rules · rate limiting · JWT validation (Entra audience + tenant + group claims)</text>
+    <text x="56" y="256" class="small">Routes /chat, /conversations, /approvals, /stream to Agent API</text>
+  </g>
+
+  <!-- ============ LAYER 2: AGENT API ============ -->
+  <text x="60" y="345" class="layer">API TIER</text>
+  <g filter="url(#shadow)">
+    <rect x="60" y="360" width="700" height="150" rx="10" fill="url(#gAzureLight)" stroke="#3878d1"/>
+    <text x="78" y="385" class="title">Agent API  ·  Azure Container Apps</text>
+    <text x="78" y="404" class="sub">Stateless · horizontally scaled · Managed Identity</text>
+
+    <!-- API sub-modules -->
+    <rect x="78" y="418" width="200" height="78" rx="6" fill="#16335f" stroke="#3878d1"/>
+    <text x="90" y="438" class="title">Conversation Controller</text>
+    <text x="90" y="454" class="small">POST /conversations → start</text>
+    <text x="90" y="468" class="small">POST /chat → RaiseEvent</text>
+    <text x="90" y="482" class="small">("user-message")</text>
+
+    <rect x="290" y="418" width="200" height="78" rx="6" fill="#16335f" stroke="#3878d1"/>
+    <text x="302" y="438" class="title">Approval Controller</text>
+    <text x="302" y="454" class="small">POST /approvals/:id</text>
+    <text x="302" y="468" class="small">→ RaiseEvent</text>
+    <text x="302" y="482" class="small">("approval-&lt;id&gt;", decision)</text>
+
+    <rect x="502" y="418" width="240" height="78" rx="6" fill="#16335f" stroke="#3878d1"/>
+    <text x="514" y="438" class="title">Streaming Gateway · Web PubSub</text>
+    <text x="514" y="454" class="small">negotiate → group conv:{id}</text>
+    <text x="514" y="468" class="small">token stream + customStatus milestones</text>
+    <text x="514" y="482" class="small">ctrl:{id} steer / cancel side channel</text>
+  </g>
+
+  <!-- Right column: Account-link service -->
+  <g filter="url(#shadow)">
+    <rect x="800" y="360" width="280" height="150" rx="10" fill="url(#gSec)" stroke="#c98a45"/>
+    <text x="816" y="385" class="title">GitHub Link Service</text>
+    <text x="816" y="404" class="sub">One-time per user · Web Flow + PKCE</text>
+    <text x="816" y="430" class="small">1. User clicks "Link GitHub"</text>
+    <text x="816" y="446" class="small">2. OAuth round-trip with GitHub</text>
+    <text x="816" y="462" class="small">3. Encrypt tokens → Key Vault</text>
+    <text x="816" y="478" class="small">    secret: gh-token-&lt;oid&gt;</text>
+    <text x="816" y="494" class="small">    secret: gh-refresh-&lt;oid&gt;</text>
+  </g>
+
+  <!-- ============ LAYER 3: DTS ============ -->
+  <text x="60" y="550" class="layer">DURABLE EXECUTION</text>
+  <g filter="url(#shadow)">
+    <rect x="60" y="565" width="1020" height="170" rx="10" fill="url(#gAzure)" stroke="#3878d1"/>
+    <text x="78" y="590" class="title">Azure Durable Task Scheduler  ·  Microsoft.DurableTask/schedulers (Dedicated SKU)</text>
+    <text x="78" y="608" class="sub">Managed backend · gRPC push delivery (TLS) · replay history · built-in dashboard</text>
+
+    <!-- Task hubs -->
+    <rect x="78" y="624" width="180" height="92" rx="6" fill="#15376e" stroke="#3878d1"/>
+    <text x="90" y="644" class="title">Task Hub: dev</text>
+    <text x="90" y="660" class="small">Isolated state · own dashboard</text>
+    <text x="90" y="676" class="small">Own RBAC scope</text>
+
+    <rect x="270" y="624" width="180" height="92" rx="6" fill="#15376e" stroke="#3878d1"/>
+    <text x="282" y="644" class="title">Task Hub: test</text>
+    <text x="282" y="660" class="small">Same scheduler resource</text>
+    <text x="282" y="676" class="small">Independent quota</text>
+
+    <rect x="462" y="624" width="180" height="92" rx="6" fill="#15376e" stroke="#3878d1"/>
+    <text x="474" y="644" class="title">Task Hub: prod</text>
+    <text x="474" y="660" class="small">Autopurge policy enabled</text>
+    <text x="474" y="676" class="small">Production RBAC</text>
+
+    <rect x="660" y="624" width="200" height="92" rx="6" fill="#1a4286" stroke="#3878d1"/>
+    <text x="672" y="644" class="title">History &amp; State Store</text>
+    <text x="672" y="660" class="small">Internal optimized storage</text>
+    <text x="672" y="676" class="small">Source of truth for dashboard</text>
+    <text x="672" y="692" class="small">Autopurge policies per hub</text>
+
+    <rect x="876" y="624" width="190" height="92" rx="6" fill="#1a4286" stroke="#3878d1"/>
+    <text x="888" y="644" class="title">Identity</text>
+    <text x="888" y="660" class="small">Entra ID auth on gRPC</text>
+    <text x="888" y="676" class="small">Worker MI role:</text>
+    <text x="888" y="692" class="small">Durable Task Data Contributor</text>
+  </g>
+
+  <!-- ============ LAYER 4: WORKERS ============ -->
+  <text x="60" y="775" class="layer">AGENT WORKERS</text>
+  <g filter="url(#shadow)">
+    <rect x="60" y="790" width="1020" height="380" rx="10" fill="url(#gAzureLight)" stroke="#3878d1"/>
+    <text x="78" y="815" class="title">Agent Workers  ·  Azure Container Apps  ·  KEDA-scaled on DTS work-item depth</text>
+    <text x="78" y="832" class="sub">Hosts Durable Task SDK worker · Managed Identity · multiple replicas</text>
+
+    <!-- Orchestrators -->
+    <rect x="78" y="848" width="320" height="148" rx="6" fill="#1a4286" stroke="#3878d1"/>
+    <text x="90" y="868" class="title">Orchestrators (deterministic)</text>
+    <text x="90" y="888" class="small">▸ AgentOrchestrator</text>
+    <text x="104" y="902" class="tiny">one instance per conversationId · runs hours–weeks</text>
+    <text x="104" y="916" class="tiny">loop: waitForExternalEvent → RunAgentTurn → branch</text>
+    <text x="90" y="936" class="small">▸ SpecialistOrchestrator</text>
+    <text x="104" y="950" class="tiny">called as sub-orchestration for agent hand-offs</text>
+    <text x="104" y="964" class="tiny">own sessionId · own GH token scope · own replay history</text>
+    <text x="90" y="984" class="small">▸ ApprovalGate (inline pattern, not a separate orchestrator)</text>
+
+    <!-- Entities -->
+    <rect x="408" y="848" width="320" height="148" rx="6" fill="#1a4286" stroke="#3878d1"/>
+    <text x="420" y="868" class="title">Durable Entities</text>
+    <text x="420" y="888" class="small">▸ ConversationStateEntity[conversationId]</text>
+    <text x="434" y="902" class="tiny">rolling memory digest · handoff log</text>
+    <text x="434" y="916" class="tiny">re-seeds CLI session after 30-min idle eviction</text>
+    <text x="420" y="938" class="small">▸ TokenLeaseEntity[oid]  (optional)</text>
+    <text x="434" y="952" class="tiny">serializes refresh-token rotation across activities</text>
+    <text x="420" y="974" class="small">▸ ApprovalRegistry[approvalId]  (optional)</text>
+    <text x="434" y="988" class="tiny">supports multi-approver gates</text>
+
+    <!-- Activities -->
+    <rect x="738" y="848" width="328" height="148" rx="6" fill="#1a4286" stroke="#3878d1"/>
+    <text x="750" y="868" class="title">Activities (all non-deterministic I/O)</text>
+    <text x="750" y="888" class="small">▸ RunAgentTurn  ★ only Copilot caller</text>
+    <text x="764" y="902" class="tiny">KV.fetch(oid) → CLI.session → sendAndWait</text>
+    <text x="750" y="922" class="small">▸ NotifyApprover  · Teams card / email</text>
+    <text x="750" y="938" class="small">▸ ExecuteApprovedAction  · Graph / Azure SDK</text>
+    <text x="750" y="954" class="small">▸ PersistArtifact  · blob upload, returns URI</text>
+    <text x="750" y="970" class="small">▸ RefreshGitHubToken  · 401 handler</text>
+    <text x="750" y="986" class="small">▸ EmitTelemetry  · App Insights custom event</text>
+
+    <!-- The flow inside worker -->
+    <rect x="78" y="1012" width="988" height="142" rx="6" fill="#0f2348" stroke="#2c5aa3" stroke-dasharray="4 3"/>
+    <text x="90" y="1032" class="title">Outer loop pattern (AgentOrchestrator pseudocode)</text>
+    <text x="90" y="1050" class="tiny">  while not terminal:</text>
+    <text x="90" y="1064" class="tiny">    msg     = waitForExternalEvent("user-message")                              // durable wait, can be days</text>
+    <text x="90" y="1078" class="tiny">    turn    = callActivity(RunAgentTurn, { oid, conversationId, msg, memoryDigest })</text>
+    <text x="90" y="1092" class="tiny">    if turn.needsApproval:</text>
+    <text x="90" y="1106" class="tiny">       callActivity(NotifyApprover, turn.request)</text>
+    <text x="90" y="1120" class="tiny">       decision = waitForExternalEvent("approval-" + turn.approvalId)            // could be weeks</text>
+    <text x="90" y="1134" class="tiny">       if decision.approved: callActivity(ExecuteApprovedAction, turn.action)</text>
+    <text x="90" y="1148" class="tiny">    if turn.handoffTo:   callSubOrchestrator(SpecialistOrchestrator, …)</text>
+    <text x="600" y="1148" class="tiny">    if turn.followupAt:  createTimer(turn.followupAt)</text>
+  </g>
+
+  <!-- ============ LAYER 5: COPILOT LAYER ============ -->
+  <text x="60" y="1210" class="layer">INNER AGENT (Copilot)</text>
+  <g filter="url(#shadow)">
+    <rect x="60" y="1225" width="700" height="220" rx="10" fill="url(#gGh)" stroke="#3aa856"/>
+    <text x="78" y="1250" class="title">Copilot CLI Fleet  ·  headless service  ·  internal-only (cluster IP)</text>
+    <text x="78" y="1268" class="sub">copilot --headless --host 0.0.0.0 --port 4321  ·  ≥2 replicas behind internal LB</text>
+
+    <rect x="78" y="1284" width="320" height="80" rx="6" fill="#1d5c34" stroke="#3aa856"/>
+    <text x="90" y="1304" class="title">JSON-RPC Server (TCP)</text>
+    <text x="90" y="1320" class="small">Accepts createSession / resumeSession</text>
+    <text x="90" y="1336" class="small">Per-call gitHubToken (useLoggedInUser: false)</text>
+    <text x="90" y="1352" class="small">sessionId = "agent-{conversationId}"</text>
+
+    <rect x="408" y="1284" width="334" height="80" rx="6" fill="#1d5c34" stroke="#3aa856"/>
+    <text x="420" y="1304" class="title">Session Manager</text>
+    <text x="420" y="1320" class="small">30-min idle eviction</text>
+    <text x="420" y="1336" class="small">State persisted on Azure Files volume</text>
+    <text x="420" y="1352" class="small">/root/.copilot/session-state</text>
+
+    <rect x="78" y="1374" width="664" height="58" rx="6" fill="#0f3d22" stroke="#3aa856"/>
+    <text x="90" y="1394" class="title">Inner Agent Loop (owned entirely by Copilot)</text>
+    <text x="90" y="1412" class="tiny">model ↔ tool selection ↔ MCP tool calls ↔ model · all within a single sendAndWait()</text>
+    <text x="90" y="1426" class="tiny">DTS never sees individual tool calls — that's the whole point of the layering</text>
+  </g>
+
+  <!-- MCP Servers -->
+  <g filter="url(#shadow)">
+    <rect x="780" y="1225" width="300" height="220" rx="10" fill="url(#gGh)" stroke="#3aa856"/>
+    <text x="796" y="1250" class="title">MCP Servers (tool backends)</text>
+    <text x="796" y="1268" class="sub">Sidecars or separate Container Apps</text>
+
+    <rect x="796" y="1284" width="270" height="32" rx="4" fill="#1d5c34" stroke="#3aa856"/>
+    <text x="806" y="1304" class="small">▸ Microsoft Graph MCP (mail / calendar / files)</text>
+
+    <rect x="796" y="1322" width="270" height="32" rx="4" fill="#1d5c34" stroke="#3aa856"/>
+    <text x="806" y="1342" class="small">▸ Azure SDK MCP (ARM / resource ops)</text>
+
+    <rect x="796" y="1360" width="270" height="32" rx="4" fill="#1d5c34" stroke="#3aa856"/>
+    <text x="806" y="1380" class="small">▸ Internal Business API MCP</text>
+
+    <rect x="796" y="1398" width="270" height="32" rx="4" fill="#1d5c34" stroke="#3aa856"/>
+    <text x="806" y="1418" class="small">▸ Knowledge / RAG MCP (AI Search)</text>
+  </g>
+
+  <!-- ============ LAYER 6: External Copilot ============ -->
+  <text x="60" y="1485" class="layer">MODEL PROVIDER</text>
+  <g filter="url(#shadow)">
+    <rect x="60" y="1500" width="500" height="80" rx="10" fill="url(#gGh)" stroke="#3aa856"/>
+    <text x="78" y="1525" class="title">GitHub Copilot Model Endpoint</text>
+    <text x="78" y="1544" class="sub">HTTPS · per-user token = per-user quota + audit</text>
+    <text x="78" y="1562" class="small">Model: gpt-4.1 (or BYOK provider via session.provider)</text>
+  </g>
+
+  <!-- ============ SIDE RAIL: SECRETS + STORAGE ============ -->
+  <text x="1330" y="245" class="layer">SECRETS · STORAGE</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1330" y="260" width="270" height="120" rx="10" fill="url(#gSec)" stroke="#c98a45"/>
+    <text x="1346" y="284" class="title">Azure Key Vault</text>
+    <text x="1346" y="302" class="sub">RBAC · soft-delete · purge protection</text>
+    <text x="1346" y="324" class="small">Secrets per Entra oid:</text>
+    <text x="1346" y="340" class="small">  · gh-token-&lt;oid&gt;</text>
+    <text x="1346" y="356" class="small">  · gh-refresh-&lt;oid&gt;</text>
+    <text x="1346" y="372" class="small">via ISecretProvider / ITokenBroker (MI)</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1330" y="395" width="270" height="100" rx="10" fill="url(#gAzureLight)" stroke="#3878d1"/>
+    <text x="1346" y="419" class="title">Azure Files</text>
+    <text x="1346" y="437" class="sub">Persistent session disk for Copilot CLI</text>
+    <text x="1346" y="459" class="small">Mounted at /root/.copilot/session-state</text>
+    <text x="1346" y="475" class="small">Survives CLI replica restarts</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1330" y="510" width="270" height="120" rx="10" fill="url(#gAzureLight)" stroke="#3878d1"/>
+    <text x="1346" y="534" class="title">Azure Blob Storage</text>
+    <text x="1346" y="552" class="sub">payloads · audit · artifacts containers</text>
+    <text x="1346" y="574" class="small">Inputs/outputs &gt; 1 MB stored as blobs</text>
+    <text x="1346" y="590" class="small">Orchestrator passes URI in place of value</text>
+    <text x="1346" y="606" class="small">Private Endpoint · MI access only</text>
+  </g>
+
+  <!-- Azure Cosmos DB (conversation store) -->
+  <g filter="url(#shadow)">
+    <rect x="1330" y="645" width="270" height="128" rx="10" fill="url(#gAzureLight)" stroke="#3878d1"/>
+    <text x="1346" y="669" class="title">Azure Cosmos DB (NoSQL)</text>
+    <text x="1346" y="687" class="sub">Conversation store · system-of-record</text>
+    <text x="1346" y="709" class="small">conversations (PK /ownerOid) — list</text>
+    <text x="1346" y="725" class="small">messages (PK /conversationId) — transcript</text>
+    <text x="1346" y="741" class="small">PersistTranscript upsert · TTL</text>
+    <text x="1346" y="759" class="small">Private Endpoint · MI data-plane RBAC</text>
+  </g>
+
+  <!-- Approval + Observability + Platform shifted down 150 to fit Cosmos in the storage rail -->
+  <g transform="translate(0,150)">
+  <!-- Approval channel -->
+  <g filter="url(#shadow)">
+    <rect x="1330" y="645" width="270" height="100" rx="10" fill="url(#gNeutral)" stroke="#3a4d75"/>
+    <text x="1346" y="669" class="title">Approval Channels</text>
+    <text x="1346" y="687" class="sub">Out-bound notifications from NotifyApprover</text>
+    <text x="1346" y="709" class="small">Teams adaptive card · Outlook actionable email</text>
+    <text x="1346" y="725" class="small">Webhook callback → /approvals/:id</text>
+  </g>
+
+  <!-- ============ SIDE RAIL: OBSERVABILITY ============ -->
+  <text x="1330" y="775" class="layer">OBSERVABILITY</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1330" y="790" width="270" height="120" rx="10" fill="url(#gObs)" stroke="#9c7adf"/>
+    <text x="1346" y="814" class="title">Application Insights</text>
+    <text x="1346" y="832" class="sub">Correlated traces</text>
+    <text x="1346" y="854" class="small">Custom dims:</text>
+    <text x="1346" y="870" class="small">  · oid (user)</text>
+    <text x="1346" y="886" class="small">  · conversationId · instanceId</text>
+    <text x="1346" y="902" class="small">  · sessionId (Copilot)</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1330" y="925" width="270" height="100" rx="10" fill="url(#gObs)" stroke="#9c7adf"/>
+    <text x="1346" y="949" class="title">Log Analytics Workspace</text>
+    <text x="1346" y="967" class="sub">Container Apps logs · DTS diagnostics</text>
+    <text x="1346" y="989" class="small">Workbooks: latency, retries, approvals open</text>
+    <text x="1346" y="1005" class="small">Alerts: failed orchestrations, stale waits</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1330" y="1040" width="270" height="260" rx="10" fill="url(#gObs)" stroke="#9c7adf" stroke-width="2"/>
+    <text x="1346" y="1064" class="title">★ DTS Dashboard (built-in)</text>
+    <text x="1346" y="1082" class="sub">First-class observability surface · per-task-hub UI</text>
+
+    <rect x="1346" y="1094" width="238" height="22" rx="3" fill="#5b3a99" stroke="#9c7adf"/>
+    <text x="1356" y="1110" class="small">Instance list · status filters · search</text>
+
+    <rect x="1346" y="1120" width="238" height="22" rx="3" fill="#5b3a99" stroke="#9c7adf"/>
+    <text x="1356" y="1136" class="small">Per-instance history (every step replayed)</text>
+
+    <rect x="1346" y="1146" width="238" height="22" rx="3" fill="#5b3a99" stroke="#9c7adf"/>
+    <text x="1356" y="1162" class="small">Input/output inspector · custom status feed</text>
+
+    <rect x="1346" y="1172" width="238" height="22" rx="3" fill="#5b3a99" stroke="#9c7adf"/>
+    <text x="1356" y="1188" class="small">Pause · resume · terminate · restart · rewind</text>
+
+    <rect x="1346" y="1198" width="238" height="22" rx="3" fill="#5b3a99" stroke="#9c7adf"/>
+    <text x="1356" y="1214" class="small">Sub-orchestration drill-down (specialist agents)</text>
+
+    <rect x="1346" y="1224" width="238" height="22" rx="3" fill="#5b3a99" stroke="#9c7adf"/>
+    <text x="1356" y="1240" class="small">Pending external events (e.g. open approvals)</text>
+
+    <rect x="1346" y="1250" width="238" height="22" rx="3" fill="#5b3a99" stroke="#9c7adf"/>
+    <text x="1356" y="1266" class="small">RBAC: Durable Task Data Reader / Contributor</text>
+
+    <text x="1346" y="1286" class="tiny">URL: portal.azure.com → scheduler → Dashboard</text>
+  </g>
+
+  <!-- ============ SIDE RAIL: NETWORK / OPS ============ -->
+  <text x="1330" y="1330" class="layer">PLATFORM</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1330" y="1345" width="270" height="110" rx="10" fill="url(#gNeutral)" stroke="#3a4d75"/>
+    <text x="1346" y="1369" class="title">Container Apps Environment</text>
+    <text x="1346" y="1387" class="sub">VNet-integrated · internal LB</text>
+    <text x="1346" y="1409" class="small">Hosts: Agent API · Workers · CLI · MCPs</text>
+    <text x="1346" y="1425" class="small">KEDA scalers per service</text>
+    <text x="1346" y="1441" class="small">Dapr optional for service discovery</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1330" y="1470" width="270" height="100" rx="10" fill="url(#gNeutral)" stroke="#3a4d75"/>
+    <text x="1346" y="1494" class="title">Private Endpoints + Egress</text>
+    <text x="1346" y="1512" class="sub">For all data-plane traffic</text>
+    <text x="1346" y="1534" class="small">DTS · KV · Storage · Cosmos · App Insights</text>
+    <text x="1346" y="1550" class="small">Outbound HTTP: egress allow-list (NAT/FW)</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1330" y="1585" width="270" height="100" rx="10" fill="url(#gNeutral)" stroke="#3a4d75"/>
+    <text x="1346" y="1609" class="title">Azure Monitor Alerts</text>
+    <text x="1346" y="1627" class="sub">Auto-purge configured on DTS</text>
+    <text x="1346" y="1649" class="small">Alerts: orchestration failures</text>
+    <text x="1346" y="1665" class="small">Alerts: pending approvals &gt; SLA</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1330" y="1700" width="270" height="90" rx="10" fill="url(#gNeutral)" stroke="#3a4d75"/>
+    <text x="1346" y="1724" class="title">Deployment</text>
+    <text x="1346" y="1742" class="sub">Bicep / Terraform IaC</text>
+    <text x="1346" y="1764" class="small">GitHub Actions or Azure DevOps</text>
+    <text x="1346" y="1780" class="small">Image promotion across hubs</text>
+  </g>
+  </g>
+
+  <!-- ===================== EDGES ===================== -->
+
+  <!-- Users → Edge -->
+  <path class="edge" d="M150,130 L150,195" marker-end="url(#arr)"/>
+  <path class="edge" d="M390,130 L390,195" marker-end="url(#arr)"/>
+  <path class="edge" d="M630,130 L630,195" marker-end="url(#arr)"/>
+
+  <!-- Entra → Edge (validation) -->
+  <path class="edge sec" d="M1330,90 C1100,90 950,160 740,225" marker-end="url(#arrSec)"/>
+  <text class="edge-label" x="1090" y="155">JWT validation</text>
+
+  <!-- Edge → API -->
+  <path class="edge" d="M390,265 L390,360" marker-end="url(#arr)"/>
+  <text class="edge-label" x="400" y="320">authorized HTTP</text>
+
+  <!-- GitHub OAuth → Link Service -->
+  <path class="edge sec" d="M1330,180 C1180,180 1020,260 940,360" marker-end="url(#arrSec)"/>
+  <text class="edge-label" x="1080" y="280">OAuth code exchange</text>
+
+  <!-- Link Service → Key Vault (store) -->
+  <path class="edge sec" d="M1080,420 L1330,310" marker-end="url(#arrSec)"/>
+  <text class="edge-label" x="1140" y="370">encrypt + store tokens</text>
+
+  <!-- API → DTS -->
+  <path class="edge" d="M410,510 L410,565" marker-end="url(#arr)"/>
+  <text class="edge-label" x="420" y="540">ScheduleOrchestration / RaiseEvent</text>
+
+  <!-- Streaming gateway reads DTS -->
+  <path class="edge async" d="M620,510 L620,565" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text class="edge-label" x="630" y="540">query customStatus</text>
+
+  <!-- DTS → Workers (push) -->
+  <path class="edge" d="M560,735 L560,790" marker-end="url(#arr)"/>
+  <text class="edge-label" x="570" y="765">push work items (gRPC, TLS)</text>
+
+  <!-- Workers → DTS (responses) -->
+  <path class="edge async" d="M800,790 L800,735" marker-end="url(#arr)"/>
+  <text class="edge-label" x="810" y="765">activity responses · timers · events</text>
+
+  <!-- Workers → Key Vault (secret fetch) -->
+  <path class="edge sec" d="M1066,920 C1180,920 1240,640 1330,330" marker-end="url(#arrSec)"/>
+  <text class="edge-label" x="1180" y="640">RunAgentTurn fetches gh-token-&lt;oid&gt;</text>
+
+  <!-- Workers → Blob (artifacts) -->
+  <path class="edge data" d="M1066,955 C1200,955 1280,650 1330,570" marker-end="url(#arrData)"/>
+  <text class="edge-label" x="1180" y="800">PersistArtifact → blob URI</text>
+
+  <!-- Workers → Cosmos (PersistTranscript writes the transcript) -->
+  <path class="edge data" d="M1066,862 C1200,862 1255,712 1330,709" marker-end="url(#arrData)"/>
+  <text class="edge-label" x="1090" y="690">PersistTranscript → Cosmos</text>
+
+  <!-- API → Cosmos (list / history / delete reads) -->
+  <path class="edge data" d="M760,505 C1050,552 1250,552 1330,652" marker-end="url(#arrData)"/>
+  <text class="edge-label" x="965" y="545">list / history / delete</text>
+
+  <!-- Workers → Copilot CLI -->
+  <path class="edge data" d="M410,1170 L410,1225" marker-end="url(#arrData)"/>
+  <text class="edge-label" x="420" y="1200">JSON-RPC · prompt + per-user GH token</text>
+
+  <!-- Copilot CLI → Session disk -->
+  <path class="edge data" d="M760,1310 C1100,1310 1200,430 1330,430" marker-end="url(#arrData)"/>
+  <text class="edge-label" x="1120" y="990">mount /root/.copilot/session-state</text>
+
+  <!-- Copilot CLI → MCP -->
+  <path class="edge" d="M742,1330 L780,1330" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text class="edge-label" x="724" y="1318">tool calls</text>
+
+  <!-- Copilot CLI → Model -->
+  <path class="edge data" d="M310,1445 L310,1500" marker-end="url(#arrData)"/>
+  <text class="edge-label" x="320" y="1475">HTTPS · per-user token</text>
+
+  <!-- Workers → NotifyApprover → Approver -->
+  <path class="edge" d="M1066,890 C1200,890 1260,850 1330,845" marker-end="url(#arr)"/>
+  <text class="edge-label" x="1180" y="800" opacity="0">.</text>
+  <!-- Approver → API (callback) -->
+  <path class="edge" d="M390,130 C300,250 220,250 220,360" stroke-dasharray="0" stroke="#5aa9ff" marker-end="url(#arr)" fill="none"/>
+
+  <!-- External webhook → API -->
+  <path class="edge" d="M630,130 C700,250 680,250 680,360" marker-end="url(#arr)" fill="none"/>
+
+  <!-- All compute → App Insights -->
+  <path class="edge async" d="M1080,440 C1180,500 1260,940 1330,1000" marker-end="url(#arr)"/>
+  <text class="edge-label" x="1180" y="660">telemetry (correlated)</text>
+
+  <!-- DTS history → Dashboard (the dashboard reads from DTS, not from workers) -->
+  <path class="edge async" d="M860,670 C1180,670 1280,1050 1330,1250" marker-end="url(#arr)"/>
+  <text class="edge-label" x="1180" y="1050">instance + history + customStatus feed</text>
+
+  <!-- Operator → Dashboard -->
+  <path class="edge" d="M1000,130 C1200,400 1380,950 1465,1190" marker-end="url(#arr)" stroke="#b07cff"/>
+  <text class="edge-label" x="1220" y="500" fill="#cdb4ff">operator opens dashboard (Entra SSO)</text>
+
+  <!-- Operator → DTS (control plane: pause/terminate/restart) -->
+  <path class="edge async" d="M1465,1190 C1400,1050 1200,800 1080,720" marker-end="url(#arr)" stroke="#b07cff"/>
+  <text class="edge-label" x="1230" y="930" fill="#cdb4ff">control plane: pause / terminate / restart</text>
+
+  <!-- Numbered request flow labels -->
+  <g font-family="Segoe UI" font-weight="700" font-size="11" fill="#0b1220">
+    <circle cx="155" cy="160" r="11" fill="#5aa9ff"/><text x="151" y="164">1</text>
+    <circle cx="395" cy="295" r="11" fill="#5aa9ff"/><text x="391" y="299">2</text>
+    <circle cx="415" cy="540" r="11" fill="#5aa9ff"/><text x="411" y="544">3</text>
+    <circle cx="565" cy="765" r="11" fill="#5aa9ff"/><text x="561" y="769">4</text>
+    <circle cx="1100" cy="650" r="11" fill="#ff5d6c"/><text x="1096" y="654">5</text>
+    <circle cx="415" cy="1200" r="11" fill="#ffffff"/><text x="411" y="1204">6</text>
+    <circle cx="315" cy="1475" r="11" fill="#ffffff"/><text x="311" y="1479">7</text>
+  </g>
+
+</svg>
+</div>
+</div>
+
+<div class="view" id="view-flows">
+  <p class="flows-intro">Runtime interaction patterns — how the client, API, DTS, worker, and Copilot session coordinate for each scenario.</p>
+  <div class="flows-wrap">
+
+    <div class="flow-card single">
+      <h4>Single-turn request (no approval)</h4>
+      <ul>
+        <li>User <code>POST /chat</code> (Entra JWT) → Edge validates → Agent API</li>
+        <li>API <code>RaiseEvent("user-message")</code> → returns <code>202</code> (non-blocking)</li>
+        <li>DTS pushes the work item → Worker orchestrator wakes</li>
+        <li><code>RunAgentTurn</code>: fetch GitHub token (Key Vault by <code>oid</code>) → Copilot session</li>
+        <li><code>SendAndWait</code>: inner loop (model ↔ MCP tools) → turn envelope</li>
+        <li><code>AppendTurn</code> + <code>PersistTranscript</code> (Cosmos); <code>customStatus</code> milestone</li>
+        <li>Answer streams via Web PubSub; orchestrator parks for the next event</li>
+      </ul>
+      <div class="fnote">API never blocks; the answer arrives asynchronously over the stream.</div>
+    </div>
+
+    <div class="flow-card stream">
+      <h4>Streaming (token-by-token)</h4>
+      <ul>
+        <li><code>GET /conversations/{id}/negotiate</code> → Web PubSub URL (group <code>conv:{id}</code>)</li>
+        <li>Client opens WebSocket directly to Web PubSub — bypasses the API</li>
+        <li><code>RunAgentTurn</code> forwards <code>assistant.message_delta</code> → Web PubSub → client (also <code>tool.execution_*</code> · <code>subagent.*</code> · <code>assistant.intent</code>)</li>
+        <li><code>session.idle</code> = turn complete (the signal <code>SendAndWait</code> already awaits)</li>
+        <li>Non-durable plane — never replayed by DTS; best-effort delivery</li>
+        <li>Durable truth = <code>TurnResult.AssistantText</code>; Cosmos holds the display transcript</li>
+        <li>On any gap: reconcile via <code>GET /conversations/{id}</code> + <code>/messages</code></li>
+      </ul>
+      <div class="fnote">Milestones (turn started / awaiting / complete) ride durable customStatus.</div>
+    </div>
+
+    <div class="flow-card resume">
+      <h4>Resuming (three independent layers)</h4>
+      <ul>
+        <li><b>L1 · Stream dropped</b> → re-negotiate + <code>GET /conversations/{id}</code> to reconcile</li>
+        <li><b>L2 · CLI session evicted</b> (30-min idle) — DTS instance stays alive (zero cost); <code>ResumeSession</code> miss → <code>CreateSession</code> → prime <code>[Checkpoint]+[Facts]+[Recent]</code></li>
+        <li><b>L3 · Conversation TTL-purged</b> (14d) — <code>ConversationStateEntity</code> survives; API starts a NEW instance, same handle (<code>ResumeChainId</code>), replays digest</li>
+        <li>Continuation = <code>POST /chat</code> on the same handle (no special route)</li>
+        <li>Full transcript for display served from the Cosmos <code>messages</code> container</li>
+        <li>Tool bodies never re-injected — the model re-invokes tools if needed</li>
+      </ul>
+      <div class="fnote">The user perceives one continuous conversation across all three layers.</div>
+    </div>
+
+    <div class="flow-card steer">
+      <h4>Steering &amp; Cancel (interrupt in-flight)</h4>
+      <ul>
+        <li>Delivered over side channel <code>ctrl:{conversationId}</code> — NOT DTS <code>RaiseEvent</code></li>
+        <li>Reaches the running <code>RunAgentTurn</code> activity, not the parked orchestrator</li>
+        <li><b>Steer</b> → <code>POST /conversations/{id}/steer</code> → <code>session.Send(mode:"immediate")</code> injects the redirect into the current turn</li>
+        <li><b>Cancel turn</b> → <code>POST /conversations/{id}/cancel {scope:"turn"}</code> → SDK emits <code>abort</code>; <code>SendAndWait</code> returns; turn recorded as cancelled</li>
+        <li><b>Cancel conversation</b> → <code>{scope:"conversation"}</code> → orchestrator <code>Terminate</code></li>
+      </ul>
+      <div class="fnote">The one deliberate API ↔ running-activity coupling in the design.</div>
+    </div>
+
+    <div class="flow-card hitl">
+      <h4>Human-in-the-Loop (durable approval)</h4>
+      <ul>
+        <li>High-impact tool hits <code>onPreToolUse</code> / <code>permission.requested</code> (in the activity)</li>
+        <li>Activity CAPTURES exact <code>{toolName,args}</code>, <code>respondToPermission(deny)</code> → turn ends</li>
+        <li><code>RunAgentTurn</code> returns <code>{ needsApproval, approvalId, toolName, args }</code></li>
+        <li><code>NotifyApprover</code> → Teams card / actionable email (signed token)</li>
+        <li>Orchestrator parks on <code>WaitForExternalEvent("approval-{id}")</code> + SLA timer</li>
+        <li>Approver <code>POST /approvals/{id}</code> → <code>RaiseEvent</code> → orchestrator resumes</li>
+        <li>If approved: <code>ExecuteApprovedAction</code> via <code>IToolInvoker</code> (out-of-session, idempotent)</li>
+        <li><code>SeedFollowupTurn</code> feeds the result back → the model continues</li>
+      </ul>
+      <div class="fnote">Short confirmations resolve in-session; durable waits go through the orchestrator.</div>
+    </div>
+
+    <div class="flow-card handoff">
+      <h4>Multi-Agent Hand-off (v2 · deferred)</h4>
+      <ul>
+        <li><b>v1</b> · in-turn native <code>customAgents</code> auto-delegation within one <code>sendAndWait</code> (researcher→editor / triage→specialist; <code>subagent.*</code> events feed the trace)</li>
+        <li><b>v2</b> · durable hand-off → <code>CallSubOrchestrator(SpecialistOrchestrator)</code></li>
+        <li>Specialist: own <code>sessionId</code>, own MCP subset, own replay history</li>
+        <li>Returns structured result → parent <code>AppendHandoff</code></li>
+        <li>Parent continues; the user sees a single conversation</li>
+        <li>Explicit, replayable, independently observable in the DTS dashboard</li>
+      </ul>
+      <div class="fnote">Durable hand-off is deferred to v2 (§8.5); v1 uses in-turn delegation.</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="notes">
+  <div class="note">
+    <h3>Layering principle</h3>
+    <p>The model never knows DTS exists. DTS never sees a tool call. Copilot CLI owns the <b>inner agent loop</b> (LLM ↔ MCP tools, within a single <code>sendAndWait</code>). DTS owns the <b>outer plan</b> — multi-turn conversation, durable waits, approvals, hand-offs, timers.</p>
+  </div>
+
+  <div class="note">
+    <h3>Per-user token discipline</h3>
+    <p>GitHub OAuth tokens are stored in Key Vault keyed by Entra <code>oid</code>. They are <b>never</b> placed in orchestrator or activity inputs — DTS would persist them in replay history. The <code>RunAgentTurn</code> activity fetches them inside the activity body using the worker's Managed Identity, then passes them per <code>createSession</code>.</p>
+  </div>
+
+  <div class="note">
+    <h3>Conversation = orchestration</h3>
+    <p>One <code>AgentOrchestrator</code> instance per <code>conversationId</code>. User messages arrive as external events (<code>"user-message"</code>); approvals arrive as external events (<code>"approval-&lt;id&gt;"</code>). The conversation is a single durable thing that survives worker crashes, idle periods, and weeks-long approval waits.</p>
+  </div>
+
+  <div class="note">
+    <h3>Surviving the 30-min CLI idle</h3>
+    <p>Copilot CLI sessions evict after 30 minutes of inactivity. <code>ConversationStateEntity</code> holds a rolling memory digest; when the next turn arrives after eviction, <code>RunAgentTurn</code> re-creates the session with the same <code>sessionId</code> and primes it from the digest. The user perceives a continuous conversation.</p>
+  </div>
+
+  <div class="note">
+    <h3>Why sub-orchestrations for specialist agents</h3>
+    <p>Each specialist agent runs as its own sub-orchestration — own session, own MCP toolset, own replay history, independent retry policy. The DTS dashboard lets you debug each agent's history separately. Hand-offs are explicit and auditable, unlike model-internal tool routing.</p>
+  </div>
+
+  <div class="note">
+    <h3>Payload &amp; quota</h3>
+    <p>DTS caps orchestrator/activity inputs and outputs at 1 MB. <code>PersistArtifact</code> uploads anything larger to Blob and returns a URI; activities resolve URIs back to content as needed. Stay within 25 task hubs per region per subscription (Dedicated SKU) by partitioning per environment, not per tenant.</p>
+  </div>
+
+  <div class="note">
+    <h3>Why not OBO from Entra → GitHub</h3>
+    <p>GitHub is not an Entra-federated resource, so on-behalf-of token exchange is not available. The supported per-user pattern is GitHub OAuth Web Flow (or Device Flow), with the token persisted server-side and refreshed on 401.</p>
+  </div>
+
+  <div class="note">
+    <h3>Single CLI server SPOF mitigation</h3>
+    <p>The Copilot SDK doc flags the headless CLI as a SPOF. Run ≥2 replicas behind an internal load balancer in Container Apps; persist <code>session-state</code> on Azure Files so a replica restart doesn't lose in-flight sessions. There is no auth between SDK and CLI — keep that traffic on the internal VNet only.</p>
+  </div>
+
+  <div class="note">
+    <h3>DTS Dashboard — primary observability surface</h3>
+    <p>The built-in Durable Task Scheduler dashboard is the day-one debugging tool for this architecture. Operators get instance lists, full step-by-step replay history, input/output inspection, pending external events (e.g. open approvals), sub-orchestration drill-down, and a control plane (pause / resume / terminate / restart / rewind). Access is RBAC-gated via Entra ID — grant <code>Durable Task Data Reader</code> for read-only SRE views and <code>Durable Task Data Contributor</code> for control-plane actions.</p>
+    <ul>
+      <li>Use it first when a conversation looks stuck — most issues surface as a parked <code>waitForExternalEvent</code>.</li>
+      <li>For aggregate metrics, latency, and alerting, pair the dashboard with App Insights + Log Analytics workbooks.</li>
+      <li>Each task hub gets its own dashboard, so dev/test/prod debugging is naturally isolated.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <h3>Conversation store (Cosmos DB) — new</h3>
+    <p>A NoSQL system-of-record for the <b>display / history</b> model: a <code>conversations</code> container (PK <code>/ownerOid</code>) backs the per-user list + metadata (subsumes the old ownership directory), and a <code>messages</code> container (PK <code>/conversationId</code>) holds the full transcript. Written only by the idempotent <code>PersistTranscript</code> activity after <code>AppendTurn</code>. The DTS <code>ConversationStateEntity</code> stays the rehydration memory — a CQRS split, not a replacement. Large bodies stay in Blob as <code>PayloadRef</code> pointers; TTL + Private Endpoint + MI RBAC.</p>
+  </div>
+
+  <div class="note">
+    <h3>Integration &amp; resilience — new</h3>
+    <p>All outbound HTTP (approver notify, <code>IToolInvoker</code>, OAuth exchange, MCP upstreams) goes through typed <code>IHttpClientFactory</code> clients with the standard resilience handler (retry / circuit-breaker / timeout), W3C <code>traceparent</code> + <code>Idempotency-Key</code> propagation, and an egress allow-list. <code>ISecretProvider</code> generalises Key Vault access beyond GitHub tokens. Business artifacts use a dedicated Blob <code>artifacts</code> container. Inbound webhooks arrive HMAC-verified at <code>/webhooks/{source}</code> and wake orchestrations via <code>RaiseEvent</code>.</p>
+  </div>
+
+  <div class="note">
+    <h3>Manage old conversations — new</h3>
+    <p>Users can list, open, continue, rename, and delete: <code>GET /conversations</code> (owner-scoped, paginated), <code>GET /conversations/{id}/messages</code> (transcript), <code>PATCH /conversations/{id}</code> (title), and <code>DELETE /conversations/{id}</code> (soft; <code>purge:true</code> → GDPR hard-purge). Continuation is just <code>POST /chat</code> on the same handle — the durable resume path rehydrates the session from the digest.</p>
+  </div>
+</div>
+
+<script>
+  function showView(v, btn){
+    document.querySelectorAll('.view').forEach(function(e){ e.classList.remove('active'); });
+    document.getElementById('view-' + v).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    var notes = document.querySelector('.notes');
+    if (notes) notes.style.display = (v === 'high') ? 'grid' : 'none';
+  }
+</script>
+
+</body>
+</html>
