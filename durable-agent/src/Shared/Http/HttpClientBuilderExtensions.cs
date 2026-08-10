@@ -6,13 +6,13 @@ using Microsoft.Extensions.Options;
 
 namespace DurableAgent.Shared.Http;
 
-/// <summary>Extensions that apply the standard agent HTTP resilience + correlation pipeline (spec §14.4).</summary>
+/// <summary>Extensions that apply the standard agent HTTP resilience + correlation pipeline.</summary>
 public static class HttpClientBuilderExtensions
 {
     /// <summary>
     /// Adds the egress allow-list and correlation/idempotency handlers plus the standard resilience
     /// handler (per-attempt/total timeout, bounded retry with jitter, circuit breaker) to a typed
-    /// <see cref="IHttpClientBuilder"/>. Tuning binds from <c>Http:StandardResilience</c> (§18).
+    /// <see cref="IHttpClientBuilder"/>. Tuning binds from <c>Http:StandardResilience</c>.
     /// </summary>
     /// <param name="builder">The typed HTTP client builder.</param>
     /// <returns>The same builder for chaining.</returns>

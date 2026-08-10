@@ -6,7 +6,7 @@ namespace DurableAgent.Shared.Security;
 
 /// <summary>
 /// A compact, tamper-evident token codec: <c>base64url(payload).base64url(hmacSha256(payload))</c>
-/// (spec §7.1/§7.4). Used for the OAuth <c>state</c> value and the approval token. Verification is
+///. Used for the OAuth <c>state</c> value and the approval token. Verification is
 /// constant-time.
 /// </summary>
 public static class HmacToken

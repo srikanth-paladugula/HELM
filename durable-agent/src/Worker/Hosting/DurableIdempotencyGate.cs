@@ -8,7 +8,7 @@ using Microsoft.DurableTask.Entities;
 namespace DurableAgent.Worker.Hosting;
 
 /// <summary>
-/// The real <see cref="IIdempotencyGate"/> (spec §9.3), backed by the <see cref="IdempotencyEntity"/>
+/// The real <see cref="IIdempotencyGate"/>, backed by the <see cref="IdempotencyEntity"/>
 /// reached through the Durable Task client. <c>TryBegin</c> reads the entity's current state to decide
 /// whether the keyed action already completed; a first begin signals the entity to mark it started.
 /// <c>Complete</c> signals the entity with the stored result. Entity signals are one-way, so the read

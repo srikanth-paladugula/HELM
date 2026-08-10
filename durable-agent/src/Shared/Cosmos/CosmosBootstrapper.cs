@@ -8,7 +8,7 @@ namespace DurableAgent.Shared.Cosmos;
 
 /// <summary>
 /// Creates the Cosmos database and containers on startup when <see cref="CosmosOptions.Provision"/>
-/// is enabled (local dev / emulator). Production uses infrastructure-as-code (spec §14.7/§19), so
+/// is enabled (local dev / emulator). Production uses infrastructure-as-code, so
 /// this is a no-op unless explicitly turned on.
 /// </summary>
 public sealed partial class CosmosBootstrapper(

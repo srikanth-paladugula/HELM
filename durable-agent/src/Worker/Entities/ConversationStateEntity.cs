@@ -6,12 +6,12 @@ using System.Text.Json.Serialization;
 namespace DurableAgent.Worker.Entities;
 
 /// <summary>
-/// The durable rehydration state for one conversation (spec §9.1). Mirrors the SDK's latest
+/// The durable rehydration state for one conversation. Mirrors the SDK's latest
 /// checkpoint summary, accumulates typed facts, and keeps only the last few turns — never full
-/// history and never tool-response bodies (§15.4). Kept well under the 800 KB entity limit.
+/// history and never tool-response bodies. Kept well under the 800 KB entity limit.
 /// </summary>
 /// <remarks>
-/// <b>Dedup design assumption (§F6):</b> the in-entity ring (<see cref="MaxSeenClientMsgIds"/> = 200)
+/// <b>Dedup design assumption:</b> the in-entity ring (<see cref="MaxSeenClientMsgIds"/> = 200)
 /// covers the first 200 messages per instance, which is sufficient for typical agent use. For
 /// conversations that approach saturation (<see cref="NearRingSaturationThreshold"/>), the entity
 /// additionally records and checks message ids in the Cosmos-backed
@@ -24,7 +24,7 @@ public sealed class ConversationState
 
     /// <summary>
     /// When <see cref="NextIndex"/> exceeds this threshold the Cosmos overflow dedup store is also
-    /// consulted (§F6).
+    /// consulted.
     /// </summary>
     public const int NearRingSaturationThreshold = 180;
 
@@ -59,7 +59,7 @@ public sealed class ConversationState
     /// <summary>Whether the conversation has been marked dormant (TTL) but retains its digest.</summary>
     public bool Dormant { get; set; }
 
-    /// <summary>Links a resumed instance back to the original logical conversation (§5 resume).</summary>
+    /// <summary>Links a resumed instance back to the original logical conversation (resume).</summary>
     public string? ResumeChainId { get; set; }
 
     /// <summary>Returns the current turn index and advances the counter.</summary>
@@ -80,7 +80,7 @@ public sealed class ConversationState
     /// <returns><see langword="true"/> only on the second and later occurrences.</returns>
     public bool IsDuplicate(string clientMsgId)
     {
-        // Lazy-build the HashSet from the serialised list after each deserialization (§Q9).
+        // Lazy-build the HashSet from the serialised list after each deserialization.
         _seenSetCache ??= new HashSet<string>(SeenClientMsgIds, StringComparer.Ordinal);
 
         if (!_seenSetCache.Add(clientMsgId))
@@ -105,7 +105,7 @@ public sealed class ConversationState
     public ConversationDigest GetDigest() =>
         new(Checkpoint, Facts.ToList(), Turns.ToList());
 
-    /// <summary>Appends a turn record and merges its extracted facts (spec §9.1.1).</summary>
+    /// <summary>Appends a turn record and merges its extracted facts.</summary>
     /// <param name="turn">The completed turn record with its extracted facts.</param>
     public void AppendTurn(TurnRecord turn)
     {
@@ -123,7 +123,7 @@ public sealed class ConversationState
         }
     }
 
-    /// <summary>Replaces the single latest checkpoint mirror (spec §9.1.1).</summary>
+    /// <summary>Replaces the single latest checkpoint mirror.</summary>
     /// <param name="mirror">The SDK checkpoint summary read from the session workspace.</param>
     public void RecordCheckpoint(CheckpointMirror mirror) => Checkpoint = mirror;
 
@@ -146,7 +146,7 @@ public sealed class ConversationState
 }
 
 /// <summary>
-/// Durable entity wrapper over <see cref="ConversationState"/> (spec §9.1). Operations are dispatched
+/// Durable entity wrapper over <see cref="ConversationState"/>. Operations are dispatched
 /// by name; all logic lives on the state POCO for testability.
 /// </summary>
 public sealed class ConversationStateEntity : TaskEntity<ConversationState>
@@ -156,7 +156,7 @@ public sealed class ConversationStateEntity : TaskEntity<ConversationState>
     /// <summary>Initializes the entity.</summary>
     /// <param name="dedupStore">
     /// Cosmos-backed overflow dedup store consulted when the in-entity ring approaches saturation
-    /// (§F6, <see cref="ConversationState.NearRingSaturationThreshold"/>).
+    /// (<see cref="ConversationState.NearRingSaturationThreshold"/>).
     /// </param>
     public ConversationStateEntity(IMessageDeduplicationStore dedupStore)
     {
@@ -180,7 +180,7 @@ public sealed class ConversationStateEntity : TaskEntity<ConversationState>
     /// <summary>
     /// Returns whether a client message id was already seen; otherwise records it. Uses the in-entity
     /// ring for the first <see cref="ConversationState.NearRingSaturationThreshold"/> messages and
-    /// additionally consults the Cosmos overflow store beyond that threshold (§F6).
+    /// additionally consults the Cosmos overflow store beyond that threshold.
     /// </summary>
     /// <param name="conversationId">The conversation id (needed for the Cosmos key).</param>
     /// <param name="clientMsgId">The client-supplied message id.</param>
@@ -190,7 +190,7 @@ public sealed class ConversationStateEntity : TaskEntity<ConversationState>
     /// <param name="ct">Cancellation token.</param>
     /// <returns><see langword="true"/> only on the second and later occurrences.</returns>
     /// <remarks>
-    /// Dual-write (§Q13): when the overflow path is active the id is recorded in both the
+    /// Dual-write: when the overflow path is active the id is recorded in both the
     /// in-entity ring (fast in-process lookup) and the Cosmos dedup store (durable coverage across
     /// replicas and restarts). The ring evicts the id after
     /// <see cref="ConversationState.MaxSeenClientMsgIds"/> newer entries; Cosmos retains it for
@@ -205,7 +205,7 @@ public sealed class ConversationStateEntity : TaskEntity<ConversationState>
         }
 
         // Overflow path: when the ring is near saturation, also consult the Cosmos dedup store
-        // so wrap-around cannot allow a replay (§F6).
+        // so wrap-around cannot allow a replay.
         if (State.NextIndex > ConversationState.NearRingSaturationThreshold)
         {
             return await _dedupStore.IsDuplicateAsync(conversationId, clientMsgId, conversationTtl, ct)

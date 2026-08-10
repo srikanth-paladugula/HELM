@@ -3,7 +3,7 @@ using Microsoft.DurableTask.Entities;
 namespace DurableAgent.Worker.Entities;
 
 /// <summary>
-/// Per-<c>oid</c> refresh-lease state (spec §9.2). Single-threaded per user; a held lease auto-expires
+/// Per-<c>oid</c> refresh-lease state. Single-threaded per user; a held lease auto-expires
 /// after the TTL so a crashed holder cannot block refresh forever.
 /// </summary>
 public sealed class TokenLeaseState
@@ -41,7 +41,7 @@ public sealed class TokenLeaseState
     }
 }
 
-/// <summary>Durable entity wrapper over <see cref="TokenLeaseState"/> (spec §9.2).</summary>
+/// <summary>Durable entity wrapper over <see cref="TokenLeaseState"/>.</summary>
 public sealed class TokenLeaseEntity : TaskEntity<TokenLeaseState>
 {
     /// <inheritdoc />

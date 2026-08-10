@@ -22,7 +22,7 @@ using Microsoft.Extensions.Options;
 
 namespace DurableAgent.Worker.Hosting;
 
-/// <summary>Composition root for the Durable Task worker host (spec §8–§11, §18/§19).</summary>
+/// <summary>Composition root for the Durable Task worker host.</summary>
 public static class WorkerHostExtensions
 {
     /// <summary>
@@ -74,7 +74,7 @@ public static class WorkerHostExtensions
 
         if (cli.UseAcp)
         {
-            // Real inner loop against the local GitHub Copilot CLI (ACP over stdio, spec §11.2).
+            // Real inner loop against the local GitHub Copilot CLI (ACP over stdio).
             services.AddSingleton(cli);
             services.AddSingleton<ICopilotClientFactory, AcpCopilotClientFactory>();
             // The CLI authenticates ambiently on the dev machine — no per-user Key Vault token fetch.
@@ -97,7 +97,7 @@ public static class WorkerHostExtensions
             services.AddSingleton<IToolSchemaValidator, PendingSeams.ToolSchemaValidator>();
             services.AddSingleton<IControlChannelSubscriber, PendingSeams.ControlChannelSubscriber>();
         }
-        // IApprovalTokenIssuer is registered by AddAgentShared (real ApprovalTokenService, §7.4).
+        // IApprovalTokenIssuer is registered by AddAgentShared (real ApprovalTokenService).
     }
 
     private static void RegisterDurableTask(IServiceCollection services, IConfiguration config, Azure.Core.TokenCredential credential)
@@ -130,7 +130,7 @@ public static class WorkerHostExtensions
             }
         });
 
-        // The client is used by the entity-backed idempotency/token-lease gates (spec §9.2/§9.3).
+        // The client is used by the entity-backed idempotency/token-lease gates.
         services.AddDurableTaskClient(client =>
         {
             if (!string.IsNullOrWhiteSpace(connectionString))

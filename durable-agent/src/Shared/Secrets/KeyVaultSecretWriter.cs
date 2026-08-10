@@ -7,7 +7,7 @@ namespace DurableAgent.Shared.Secrets;
 
 /// <summary>
 /// <see cref="ISecretWriter"/> backed by a Key Vault <see cref="SecretClient"/> and the shared
-/// credential (spec §7.2). Never logs secret values.
+/// credential. Never logs secret values.
 /// </summary>
 public sealed class KeyVaultSecretWriter : ISecretWriter
 {

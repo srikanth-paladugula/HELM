@@ -12,7 +12,7 @@ using Microsoft.DurableTask.Client;
 
 namespace DurableAgent.Api.Endpoints;
 
-/// <summary>Conversation lifecycle + management routes (spec §5, §5.1, §6.3, §6.4).</summary>
+/// <summary>Conversation lifecycle + management routes.</summary>
 public static class ConversationEndpoints
 {
     private static readonly string OrchestratorName = "AgentOrchestrator_" + OrchestratorVersions.Current;
@@ -103,7 +103,7 @@ public static class ConversationEndpoints
                 return Forbidden(id);
             }
 
-            // Intra-turn activity feed (§13.2): the client tails by `afterSeq` to fetch only-new events.
+            // Intra-turn activity feed: the client tails by `afterSeq` to fetch only-new events.
             var events = await progress.ListAsync(id, afterSeq ?? 0, ct);
             var maxSeq = events.Count > 0 ? events[^1].Seq : (afterSeq ?? 0);
             return Results.Ok(new { events, cursor = maxSeq });
@@ -141,7 +141,7 @@ public static class ConversationEndpoints
                 return Forbidden(id);
             }
 
-            // GDPR hard-purge escalation (13c): terminate + remove transcript, conversation doc,
+            // GDPR hard-purge escalation: terminate + remove transcript, conversation doc,
             // and telemetry in one idempotent operation.
             if (body?.Purge == true)
             {

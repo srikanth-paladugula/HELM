@@ -131,7 +131,7 @@ export class AgentApi {
   }
 
   async listMessages(conversationId: string, limit = 200): Promise<ListResponse<MessageRecord>> {
-    // The API returns { messages, cursor } for the transcript route (spec §5).
+    // The API returns { messages, cursor } for the transcript route.
     const response = await this.request<{ messages?: MessageRecord[]; cursor?: string | null }>(
       `/api/conversations/${conversationId}/messages?limit=${limit}`,
     )
@@ -139,7 +139,7 @@ export class AgentApi {
   }
 
   async listProgress(conversationId: string, afterSeq = 0): Promise<{ events: ProgressEvent[]; cursor: number }> {
-    // Intra-turn activity feed (spec §13.2). Tail by afterSeq to fetch only new events.
+    // Intra-turn activity feed. Tail by afterSeq to fetch only new events.
     const response = await this.request<{ events?: ProgressEvent[]; cursor?: number }>(
       `/api/conversations/${conversationId}/progress?afterSeq=${afterSeq}`,
     )

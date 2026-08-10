@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace DurableAgent.Worker.Activities;
 
 /// <summary>
-/// The only Copilot caller (spec §10.1). Runs one turn: idempotency gate, per-user token fetch,
+/// The only Copilot caller. Runs one turn: idempotency gate, per-user token fetch,
 /// payload unpack, session resume/create + digest priming, <c>SendAndWaitAsync</c>, envelope parse,
 /// telemetry, and idempotent completion. On a GitHub 401 it refreshes the token once and retries;
 /// a second 401 surfaces as a terminal re-link. Structured against injected seams so it is
@@ -16,7 +16,7 @@ namespace DurableAgent.Worker.Activities;
 /// </summary>
 public sealed class RunAgentTurn
 {
-    /// <summary>The turn-envelope instruction appended to every agent system prompt (spec §11.6).</summary>
+    /// <summary>The turn-envelope instruction appended to every agent system prompt.</summary>
     public const string EnvelopeInstruction =
         "\n\nEnd every turn by emitting the turn-envelope JSON. Put your user-facing reply in " +
         "`assistant`. In `facts`, record durable facts a later turn would need — entities, decisions, " +
@@ -45,13 +45,13 @@ public sealed class RunAgentTurn
     /// <param name="factory">The Copilot client factory.</param>
     /// <param name="profiles">The agent profile provider.</param>
     /// <param name="stream">The streaming publisher.</param>
-    /// <param name="progress">The intra-turn progress publisher (§13.2).</param>
+    /// <param name="progress">The intra-turn progress publisher.</param>
     /// <param name="telemetry">The telemetry emitter.</param>
     /// <param name="controlChannel">
-    /// The control channel subscriber for in-flight steer/cancel signals (§F5, §11.12). Subscribed
+    /// The control channel subscriber for in-flight steer/cancel signals. Subscribed
     /// immediately before <c>SendAndWaitAsync</c> and unsubscribed in the finally block.
     /// </param>
-    /// <param name="logger">The logger used to surface non-fatal control-channel errors (§Q10).</param>
+    /// <param name="logger">The logger used to surface non-fatal control-channel errors.</param>
     public RunAgentTurn(
         IIdempotencyGate idempotency,
         ITokenBroker tokenBroker,
@@ -86,14 +86,14 @@ public sealed class RunAgentTurn
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        // 1. Idempotency — a retried turn never makes a second SendAndWait (spec §10.1, §21.3).
+        // 1. Idempotency — a retried turn never makes a second SendAndWait.
         var begin = await _idempotency.TryBeginAsync(request.IdempotencyKey, ct).ConfigureAwait(false);
         if (begin.Status == IdempotencyStatus.AlreadyDone && begin.Result is not null)
         {
             return await DeserializeResultAsync(begin.Result, ct).ConfigureAwait(false);
         }
 
-        // Surface a "working" milestone so the UI shows background processing immediately (§13.2).
+        // Surface a "working" milestone so the UI shows background processing immediately.
         await _progress.MilestoneAsync(request.ConversationId, request.TurnId, "Working on your request", ct).ConfigureAwait(false);
 
         // 2-3. Token (never logged) + unpack payloads.
@@ -110,7 +110,7 @@ public sealed class RunAgentTurn
         try
         {
             // 5a. Subscribe to the control channel for steer/cancel signals before SendAndWait
-            // (§F5, §11.12). A CancellationTokenSource lets the control-channel loop abort the turn.
+            //. A CancellationTokenSource lets the control-channel loop abort the turn.
             using var turnCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             var controlTask = ProcessControlChannelAsync(session, request.ConversationId, turnCts);
 
@@ -149,7 +149,7 @@ public sealed class RunAgentTurn
     }
 
     /// <summary>
-    /// Listens on the control channel for the duration of a turn (§F5, §11.12). Steer signals are
+    /// Listens on the control channel for the duration of a turn. Steer signals are
     /// forwarded to the session immediately; cancel signals abort the turn via the CTS. The method
     /// completes when the CTS is cancelled (i.e. the turn ends for any reason).
     /// </summary>
@@ -161,12 +161,12 @@ public sealed class RunAgentTurn
             {
                 if (string.Equals(msg.Type, "steer", StringComparison.OrdinalIgnoreCase) && msg.Message is not null)
                 {
-                    // Inject the redirect message into the current turn (best-effort; §11.12).
+                    // Inject the redirect message into the current turn (best-effort).
                     await session.SendAsync(msg.Message, MessageMode.Immediate, turnCts.Token).ConfigureAwait(false);
                 }
                 else if (string.Equals(msg.Type, "cancel", StringComparison.OrdinalIgnoreCase))
                 {
-                    // Abort the turn — SendAndWaitAsync will throw OperationCanceledException (§11.12).
+                    // Abort the turn — SendAndWaitAsync will throw OperationCanceledException.
                     await turnCts.CancelAsync().ConfigureAwait(false);
                     return;
                 }
@@ -179,7 +179,7 @@ public sealed class RunAgentTurn
         catch (Exception ex)
         {
             // Control-channel failure is non-fatal: the turn continues but steering is unavailable
-            // for this turn. Log at Warning so §15.3 alerting can detect persistent channel issues.
+            // for this turn. Log at Warning so alerting can detect persistent channel issues.
             _logger.LogWarning(ex,
                 "Control channel error for conversation {ConversationId}; steer/cancel unavailable this turn.",
                 conversationId);
@@ -190,7 +190,7 @@ public sealed class RunAgentTurn
         ICopilotClient client, ICopilotSession session, string sessionId, AgentProfile profile,
         TurnRequest request, ConversationDigest digest, string prompt, CancellationToken ct)
     {
-        // Bounded exponential backoff on model/Copilot rate limits (Appendix C / 13a). DTS remains
+        // Bounded exponential backoff on model/Copilot rate limits. DTS remains
         // the durable long-horizon retry; this is the short in-attempt backoff.
         const int maxRateLimitRetries = 3;
         for (var attempt = 0; ; attempt++)
@@ -217,7 +217,7 @@ public sealed class RunAgentTurn
         }
         catch (CopilotAuthException)
         {
-            // Refresh the token once and retry on a fresh session (spec §10.1 step 14, §7.3).
+            // Refresh the token once and retry on a fresh session (step 14).
             var fresh = await _refresher.RefreshAsync(request.Oid, ct).ConfigureAwait(false);
             await session.DisposeAsync().ConfigureAwait(false);
 
@@ -285,7 +285,7 @@ public sealed class RunAgentTurn
         var assistantRef = await _payloads.PackAsync(envelope.Assistant, "text/markdown", ct).ConfigureAwait(false);
 
         // Surface the envelope-fallback running summary as a checkpoint so the orchestrator persists
-        // it to ConversationStateEntity (spec §11.5/§11.6). Without a non-null CheckpointId the mirror
+        // it to ConversationStateEntity. Without a non-null CheckpointId the mirror
         // is never recorded, the digest checkpoint stays null, and later turns cold-start with no
         // running summary — losing cross-turn context. The id is derived from the replay-stable
         // turnId so it is stable across activity retries.
@@ -315,7 +315,7 @@ public sealed class RunAgentTurn
     private async Task EmitTurnTelemetryAsync(TurnRequest request, string sessionId, CancellationToken ct)
     {
         // Token/usage counts and the tool trace come from the SDK telemetry listener in the live
-        // adapter (§11.4); here we emit correlation-complete metadata only.
+        // adapter; here we emit correlation-complete metadata only.
         var telemetry = new TurnTelemetry(
             request.ConversationId, request.ConversationId, request.TurnId, sessionId, request.Oid,
             PromptTokens: 0, CompletionTokens: 0, ApiEndpoint: string.Empty, Compaction: null, Tools: []);

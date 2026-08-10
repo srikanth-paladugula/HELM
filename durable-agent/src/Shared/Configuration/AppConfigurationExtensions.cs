@@ -5,12 +5,12 @@ using Microsoft.Extensions.Configuration.AzureAppConfiguration;
 
 namespace DurableAgent.Shared.Configuration;
 
-/// <summary>Extensions that add the Azure App Configuration provider (spec §14.8).</summary>
+/// <summary>Extensions that add the Azure App Configuration provider.</summary>
 public static class AppConfigurationExtensions
 {
     /// <summary>
     /// Adds Azure App Configuration as a configuration source when <c>AppConfig:Endpoint</c> is set.
-    /// Non-secret settings only; secrets stay in Key Vault and are read on demand (§14.5). Per-env
+    /// Non-secret settings only; secrets stay in Key Vault and are read on demand. Per-env
     /// values are selected by <paramref name="environmentName"/> label, with sentinel-key refresh.
     /// </summary>
     /// <param name="builder">The configuration builder.</param>

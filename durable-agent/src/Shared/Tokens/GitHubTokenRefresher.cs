@@ -5,9 +5,9 @@ using DurableAgent.Shared.Secrets;
 namespace DurableAgent.Shared.Tokens;
 
 /// <summary>
-/// Implements <see cref="IGitHubTokenRefresher"/> (spec §7.3): refreshes the per-user token at the
+/// Implements <see cref="IGitHubTokenRefresher"/>: refreshes the per-user token at the
 /// GitHub endpoint and persists the new secrets. A hard <c>invalid_grant</c> surfaces as a re-link.
-/// Lives in <c>Shared</c> so the Worker's turn/refresh path (§10.1/§10.5) can use it directly.
+/// Lives in <c>Shared</c> so the Worker's turn/refresh path can use it directly.
 /// </summary>
 public sealed class GitHubTokenRefresher : IGitHubTokenRefresher
 {

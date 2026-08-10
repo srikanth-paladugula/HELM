@@ -2,7 +2,7 @@ namespace DurableAgent.Worker.Copilot;
 
 /// <summary>
 /// Thrown when the model/Copilot session is rate-limited (<c>session.error errorType:"rate_limit"</c>)
-/// or a GitHub secondary rate limit is hit (spec Appendix C / 13a). <c>RunAgentTurn</c> applies a
+/// or a GitHub secondary rate limit is hit. <c>RunAgentTurn</c> applies a
 /// bounded exponential backoff and retries in-attempt; DTS remains the durable long-horizon retry.
 /// </summary>
 public sealed class RateLimitedException : Exception

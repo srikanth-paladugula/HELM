@@ -4,7 +4,7 @@ namespace DurableAgent.Api.Gdpr;
 
 /// <summary>
 /// Terminates a durable orchestration instance. Wraps <see cref="DurableTaskClient"/> so the
-/// GDPR purge service can be tested without faking the abstract client (spec Appendix C / 13c).
+/// GDPR purge service can be tested without faking the abstract client.
 /// </summary>
 public interface IInstanceTerminator
 {

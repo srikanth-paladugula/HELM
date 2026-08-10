@@ -7,7 +7,7 @@ namespace DurableAgent.Shared.Secrets;
 
 /// <summary>
 /// Builds a <see cref="SecretClient"/>, optionally accepting a self-signed TLS certificate for a
-/// local Key Vault emulator (spec §14.1/§14.5). Certificate validation is only relaxed when
+/// local Key Vault emulator. Certificate validation is only relaxed when
 /// <see cref="KeyVaultOptions.DisableServerCertificateValidation"/> is set for local development.
 /// </summary>
 internal static class KeyVaultClientFactory

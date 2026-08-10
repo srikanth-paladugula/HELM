@@ -2,7 +2,7 @@ namespace DurableAgent.Worker.Copilot;
 
 /// <summary>
 /// Thrown by the Copilot session when the per-user GitHub token is rejected (HTTP 401) during a turn
-/// (spec §10.1). <c>RunAgentTurn</c> refreshes the token once and retries; a second 401 surfaces as a
+///. <c>RunAgentTurn</c> refreshes the token once and retries; a second 401 surfaces as a
 /// terminal re-link turn.
 /// </summary>
 public sealed class CopilotAuthException : Exception

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Caching.Memory;
 namespace DurableAgent.Api.Security;
 
 /// <summary>
-/// Per-source sliding-window rate limiter and circuit breaker for inbound webhook calls (spec §F1).
+/// Per-source sliding-window rate limiter and circuit breaker for inbound webhook calls.
 /// The rate limiter enforces a call cap per source per window; the circuit breaker trips after
 /// <see cref="RateLimitOptions.WebhookCircuitBreakerFailureThreshold"/> cumulative HMAC auth
 /// failures and remains open for <see cref="RateLimitOptions.WebhookCircuitBreakerCooldownSeconds"/>

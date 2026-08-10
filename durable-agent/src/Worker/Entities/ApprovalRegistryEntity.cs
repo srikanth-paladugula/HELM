@@ -4,7 +4,7 @@ using Microsoft.DurableTask.Entities;
 namespace DurableAgent.Worker.Entities;
 
 /// <summary>
-/// Multi-approver registry state for a single approval (spec §9.4). Tracks the required quorum and
+/// Multi-approver registry state for a single approval. Tracks the required quorum and
 /// received decisions; reports when quorum is first met so the caller raises a single
 /// <c>approval-{id}</c> event.
 /// </summary>
@@ -41,7 +41,7 @@ public sealed class ApprovalRegistryState
     }
 }
 
-/// <summary>Durable entity wrapper over <see cref="ApprovalRegistryState"/> (spec §9.4).</summary>
+/// <summary>Durable entity wrapper over <see cref="ApprovalRegistryState"/>.</summary>
 public sealed class ApprovalRegistryEntity : TaskEntity<ApprovalRegistryState>
 {
     /// <inheritdoc />

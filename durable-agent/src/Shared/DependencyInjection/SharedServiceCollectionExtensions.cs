@@ -15,17 +15,17 @@ using Microsoft.Extensions.Options;
 
 namespace DurableAgent.Shared.DependencyInjection;
 
-/// <summary>Composition root for the cross-cutting <c>Shared</c> infrastructure (spec §14, §15.1).</summary>
+/// <summary>Composition root for the cross-cutting <c>Shared</c> infrastructure.</summary>
 public static class SharedServiceCollectionExtensions
 {
     /// <summary>
-    /// Binds all §18 option sections and registers the shared credential, secret provider, payload
+    /// Binds all option sections and registers the shared credential, secret provider, payload
     /// store, artifact store, and the Cosmos conversation/transcript stores. All Azure clients use
-    /// the single shared <see cref="TokenCredential"/> (§3.6).
+    /// the single shared <see cref="TokenCredential"/>.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="config">The application configuration.</param>
-    /// <param name="environmentName">The host environment name (selects the credential, §3.6).</param>
+    /// <param name="environmentName">The host environment name (selects the credential).</param>
     /// <returns>The same service collection for chaining.</returns>
     public static IServiceCollection AddAgentShared(
         this IServiceCollection services,
@@ -50,7 +50,7 @@ public static class SharedServiceCollectionExtensions
         services.AddSingleton<IPayloadStore, PayloadStore>();
         services.AddSingleton<IBlobStore, BlobStore>();
 
-        // GitHub token endpoint (typed, resilient) + refresher (§7.2/§7.3) — used by both the linking
+        // GitHub token endpoint (typed, resilient) + refresher — used by both the linking
         // web-flow (Api) and the worker turn/refresh path.
         services.AddHttpClient<Tokens.IGitHubTokenEndpoint, Tokens.HttpGitHubTokenEndpoint>().AddAgentResilience();
         services.AddTransient<Tokens.IGitHubTokenRefresher, Tokens.GitHubTokenRefresher>();

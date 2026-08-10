@@ -6,7 +6,7 @@ namespace DurableAgent.Worker.Copilot.Acp;
 
 /// <summary>
 /// An <see cref="ICopilotClientFactory"/> that lazily spawns one GitHub Copilot CLI ACP server
-/// process per replica (<c>copilot --acp --stdio</c>) and shares it across conversations (spec §11.2:
+/// process per replica (<c>copilot --acp --stdio</c>) and shares it across conversations (:
 /// one client per replica; per-conversation affinity is a warm-cache optimization only). The single
 /// shared process uses the machine's ambient Copilot authentication.
 /// </summary>
@@ -22,7 +22,7 @@ public sealed class AcpCopilotClientFactory : ICopilotClientFactory, IAsyncDispo
     /// <summary>Initializes the factory.</summary>
     /// <param name="options">The CLI options.</param>
     /// <param name="loggerFactory">Logger factory for the connection/client.</param>
-    /// <param name="progress">The intra-turn progress publisher (§13.2).</param>
+    /// <param name="progress">The intra-turn progress publisher.</param>
     public AcpCopilotClientFactory(CopilotCliOptions options, ILoggerFactory loggerFactory, IProgressPublisher progress)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));

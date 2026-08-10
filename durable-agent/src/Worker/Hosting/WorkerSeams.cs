@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace DurableAgent.Worker.Hosting;
 
 /// <summary>
-/// A configuration-backed <see cref="IProfileProvider"/> (spec §11.8). v1 serves a single <c>base</c>
+/// A configuration-backed <see cref="IProfileProvider"/>. v1 serves a single <c>base</c>
 /// profile; richer profile loading from <c>Agent:ProfilesPath</c> is deployment configuration.
 /// </summary>
 public sealed class ConfigProfileProvider : IProfileProvider
@@ -40,7 +40,7 @@ public sealed class ConfigProfileProvider : IProfileProvider
     public IReadOnlyList<AgentProfile> All => [_baseProfile];
 }
 
-/// <summary>Emits per-turn telemetry via <see cref="ILogger"/> + metrics (spec §10.6, §15). App Insights export flows through OTel.</summary>
+/// <summary>Emits per-turn telemetry via <see cref="ILogger"/> + metrics. App Insights export flows through OTel.</summary>
 public sealed class LoggerTelemetryEmitter : ITelemetryEmitter
 {
     private readonly ILogger<LoggerTelemetryEmitter> _logger;
@@ -69,7 +69,7 @@ public sealed class LoggerTelemetryEmitter : ITelemetryEmitter
 }
 
 /// <summary>
-/// A logging no-op <see cref="IStreamPublisher"/> for the worker (spec §13.2). The live Web PubSub
+/// A logging no-op <see cref="IStreamPublisher"/> for the worker. The live Web PubSub
 /// publisher is wired in the streaming layer (Phase 8/13.2).
 /// </summary>
 public sealed class NoOpStreamPublisher : IStreamPublisher
@@ -92,7 +92,7 @@ public sealed class NoOpStreamPublisher : IStreamPublisher
 }
 
 /// <summary>
-/// A Cosmos-backed <see cref="IProgressPublisher"/> (spec §13.2). Persists best-effort intra-turn
+/// A Cosmos-backed <see cref="IProgressPublisher"/>. Persists best-effort intra-turn
 /// progress to the <c>progress</c> store with a monotonic <see cref="ProgressEvent.Seq"/> (seeded
 /// from ticks so ordering survives restarts). Every write is wrapped so a store failure can never
 /// break the turn — progress is a non-durable UX signal, not part of the durable plan.
@@ -160,7 +160,7 @@ public sealed class CosmosProgressPublisher : IProgressPublisher
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Best-effort: never let a progress write break the turn (§13.2).
+            // Best-effort: never let a progress write break the turn.
             _logger.LogDebug(ex, "Progress append failed for conversation {ConversationId} ({Kind}).", conversationId, kind);
         }
     }
@@ -184,9 +184,9 @@ public sealed class NoOpProgressPublisher : IProgressPublisher
 
 /// <summary>
 /// Placeholder seams whose live implementations are provided by later phases or at deployment:
-/// the Copilot SDK adapter (§11), the durable idempotency gate (via the Durable Task client), the
-/// out-of-session tool invoker (§10.7), GitHub token refresh + lease (Linking §7), and approver
-/// notification (§10.2). They complete the worker DI graph and throw a clear error if invoked before
+/// the Copilot SDK adapter, the durable idempotency gate (via the Durable Task client), the
+/// out-of-session tool invoker, GitHub token refresh + lease (Linking), and approver
+/// notification. They complete the worker DI graph and throw a clear error if invoked before
 /// being wired.
 /// </summary>
 public static class PendingSeams
@@ -194,14 +194,14 @@ public static class PendingSeams
     private static InvalidOperationException NotWired(string what) =>
         new($"'{what}' is a deployment/cross-phase seam and is not wired in this build. See the referenced spec section.");
 
-    /// <summary>Pending Copilot client factory (§11.2 — SDK adapter).</summary>
+    /// <summary>Pending Copilot client factory (— SDK adapter).</summary>
     public sealed class CopilotClientFactory : ICopilotClientFactory
     {
         /// <inheritdoc />
         public ICopilotClient GetClient(string conversationId) => throw NotWired("ICopilotClientFactory (Copilot SDK adapter, §11.2)");
     }
 
-    /// <summary>Pending idempotency gate (§9.3 — Durable Task client entity access).</summary>
+    /// <summary>Pending idempotency gate (— Durable Task client entity access).</summary>
     public sealed class IdempotencyGate : IIdempotencyGate
     {
         /// <inheritdoc />
@@ -213,7 +213,7 @@ public static class PendingSeams
             throw NotWired("IIdempotencyGate (IdempotencyEntity via Durable Task client, §9.3)");
     }
 
-    /// <summary>Pending out-of-session tool invoker (§10.7).</summary>
+    /// <summary>Pending out-of-session tool invoker.</summary>
     public sealed class ToolInvoker : IToolInvoker
     {
         /// <inheritdoc />
@@ -221,7 +221,7 @@ public static class PendingSeams
             throw NotWired("IToolInvoker (MCP/HTTP tool backend, §10.7)");
     }
 
-    /// <summary>Pending token lease gate (TokenLeaseEntity §9.2).</summary>
+    /// <summary>Pending token lease gate (TokenLeaseEntity).</summary>
     public sealed class TokenLeaseGate : ITokenLeaseGate
     {
         /// <inheritdoc />
@@ -233,7 +233,7 @@ public static class PendingSeams
             throw NotWired("ITokenLeaseGate (TokenLeaseEntity §9.2)");
     }
 
-    /// <summary>Pending approver notification sender (§10.2).</summary>
+    /// <summary>Pending approver notification sender.</summary>
     public sealed class ApprovalNotificationSender : IApprovalNotificationSender
     {
         /// <inheritdoc />
@@ -241,7 +241,7 @@ public static class PendingSeams
             throw NotWired("IApprovalNotificationSender (§10.2)");
     }
 
-    /// <summary>Pending per-tool argument schema validator (§F2 — MCP tool schema registry).</summary>
+    /// <summary>Pending per-tool argument schema validator (— MCP tool schema registry).</summary>
     public sealed class ToolSchemaValidator : IToolSchemaValidator
     {
         /// <inheritdoc />
@@ -249,7 +249,7 @@ public static class PendingSeams
             throw NotWired("IToolSchemaValidator (MCP tool schema registry, §F2)");
     }
 
-    /// <summary>Pending control-channel subscriber (§F5 — Web PubSub client for <c>ctrl:{id}</c> group).</summary>
+    /// <summary>Pending control-channel subscriber (— Web PubSub client for <c>ctrl:{id}</c> group).</summary>
     public sealed class ControlChannelSubscriber : IControlChannelSubscriber
     {
         /// <inheritdoc />

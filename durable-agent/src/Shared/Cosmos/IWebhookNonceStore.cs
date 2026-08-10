@@ -1,7 +1,7 @@
 namespace DurableAgent.Shared.Cosmos;
 
 /// <summary>
-/// Durable nonce store for webhook replay prevention (spec §F3). Persists per-source delivery ids
+/// Durable nonce store for webhook replay prevention. Persists per-source delivery ids
 /// in Cosmos with a TTL so that replays within the tolerance window are rejected even across
 /// process restarts and multiple API replicas. Container: <c>webhook-nonces</c> (PK
 /// <c>/source</c>, TTL enabled on the container).

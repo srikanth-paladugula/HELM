@@ -2,16 +2,16 @@ using DurableAgent.Contracts;
 
 namespace DurableAgent.Shared.Approvals;
 
-/// <summary>The verified claims recovered from an approval token (spec §7.4).</summary>
+/// <summary>The verified claims recovered from an approval token.</summary>
 /// <param name="ConversationId">The conversation id.</param>
 /// <param name="ApprovalId">The approval id.</param>
 /// <param name="ApproverOid">The required approver's object id.</param>
 public sealed record ApprovalTokenClaims(string ConversationId, string ApprovalId, string ApproverOid);
 
 /// <summary>
-/// Issues and verifies the signed approval token embedded in notification action links (spec §7.4).
+/// Issues and verifies the signed approval token embedded in notification action links.
 /// The token authorizes an approver's decision even though they may not own the conversation; the
-/// API checks the token's <c>approverOid</c> against the caller (§6.2).
+/// API checks the token's <c>approverOid</c> against the caller.
 /// </summary>
 public interface IApprovalTokenIssuer
 {

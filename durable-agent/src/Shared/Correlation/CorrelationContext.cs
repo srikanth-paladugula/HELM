@@ -1,7 +1,7 @@
 namespace DurableAgent.Shared.Correlation;
 
 /// <summary>
-/// The mandatory correlation dimensions stamped on every span/log/metric (spec §3.4, §15.1):
+/// The mandatory correlation dimensions stamped on every span/log/metric:
 /// <c>conversationId</c>, <c>instanceId</c>, <c>oid</c>, <c>turnId</c>, and (inside activities)
 /// <c>sessionId</c>. No component may emit telemetry without these where applicable.
 /// </summary>
@@ -24,7 +24,7 @@ public readonly record struct CorrelationScope
 }
 
 /// <summary>
-/// Ambient, framework-neutral correlation context (spec §3.4). The API's correlation middleware
+/// Ambient, framework-neutral correlation context. The API's correlation middleware
 /// and the worker seed this from request/orchestration inputs; the OTel enrichment processor
 /// (<see cref="CorrelationEnrichmentProcessor"/>) reads it to stamp every span.
 /// </summary>

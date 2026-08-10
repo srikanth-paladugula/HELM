@@ -5,10 +5,10 @@ using DurableAgent.Contracts;
 namespace DurableAgent.Shared.Telemetry;
 
 /// <summary>
-/// The agent's OpenTelemetry metrics (spec §15.3/§15.6). Emits the instruments the Grafana dashboard
+/// The agent's OpenTelemetry metrics. Emits the instruments the Grafana dashboard
 /// expects — <c>copilot.prompt_tokens</c>, <c>copilot.completion_tokens</c>, and
 /// <c>agent_compaction_events</c> — on the <see cref="AgentTelemetry.AgentSourceName"/> meter, stamped
-/// with the correlation dimensions (§15.1).
+/// with the correlation dimensions.
 /// </summary>
 public sealed class AgentMetrics : IDisposable
 {

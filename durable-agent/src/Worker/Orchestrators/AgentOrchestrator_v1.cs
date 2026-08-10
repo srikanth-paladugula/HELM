@@ -8,11 +8,11 @@ using Microsoft.DurableTask.Entities;
 namespace DurableAgent.Worker.Orchestrators;
 
 /// <summary>
-/// The concrete, version-pinned agent orchestrator (spec §8.2). This <see cref="RunAsync"/> call
+/// The concrete, version-pinned agent orchestrator. This <see cref="RunAsync"/> call
 /// sequence is <b>frozen</b> once any instance is live — never reorder/insert/remove a
 /// <c>CallActivity</c>/<c>WaitForExternalEvent</c>/<c>CreateTimer</c>. New behavior ships as
-/// <c>AgentOrchestrator_v2</c> (D1). Fully deterministic: only <c>context.*</c> is used for time,
-/// ids, timers, and I/O (§21.2).
+/// <c>AgentOrchestrator_v2</c>. Fully deterministic: only <c>context.*</c> is used for time,
+/// ids, timers, and I/O.
 /// </summary>
 [SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores",
     Justification = "Orchestrator types are version-suffixed by design (spec §3.2/§8.1, D1).")]
@@ -21,7 +21,7 @@ public sealed class AgentOrchestrator_v1 : BaseOrchestrator
     /// <summary>Conversation TTL in days (deterministic constant; the TTL timer races the next message).</summary>
     public const int TtlDays = 14;
 
-    /// <summary>Per-conversation turn cap (runaway guard, Appendix C / 13b).</summary>
+    /// <summary>Per-conversation turn cap (runaway guard).</summary>
     public const int MaxTurnsPerConversation = 200;
 
     /// <inheritdoc />
@@ -34,7 +34,7 @@ public sealed class AgentOrchestrator_v1 : BaseOrchestrator
 
         while (true)
         {
-            // TTL guard (C7): a 14-day timer races the next user message.
+            // TTL guard: a 14-day timer races the next user message.
             var msgTask = context.WaitForExternalEvent<UserMessage>(EventNames.UserMessage, CancellationToken.None);
             var ttlTask = context.CreateTimer(context.CurrentUtcDateTime.AddDays(TtlDays), CancellationToken.None);
             if (await Task.WhenAny(msgTask, ttlTask) == ttlTask)
@@ -47,12 +47,12 @@ public sealed class AgentOrchestrator_v1 : BaseOrchestrator
 
             if (await context.Entities.CallEntityAsync<bool>(stateId, "IsDuplicate", msg.ClientMsgId, (CallEntityOptions?)null))
             {
-                continue; // C2 / double-submit.
+                continue; // double-submit.
             }
 
             var idx = await context.Entities.CallEntityAsync<int>(stateId, "NextTurnIndex", (CallEntityOptions?)null);
 
-            // Runaway guard (13b): stop a conversation that has run away past the turn cap.
+            // Runaway guard: stop a conversation that has run away past the turn cap.
             if (RunawayGuard.IsConversationExhausted(idx, MaxTurnsPerConversation))
             {
                 context.SetCustomStatus(new { terminal = true, reason = "max-turns-exceeded" });
@@ -72,7 +72,7 @@ public sealed class AgentOrchestrator_v1 : BaseOrchestrator
                 await HandleApprovalAsync(context, input, stateId, turn);
             }
 
-            // v1: in-turn multi-agent is native (customAgents, §11.8); durable hand-off is v2 (§8.5).
+            // v1: in-turn multi-agent is native (customAgents); durable hand-off is v2.
             if (turn.FollowupAt is { } followupAt)
             {
                 await context.CreateTimer(followupAt.UtcDateTime, CancellationToken.None);
@@ -111,7 +111,7 @@ public sealed class AgentOrchestrator_v1 : BaseOrchestrator
     private static async Task HandleApprovalAsync(
         TaskOrchestrationContext context, AgentInput input, EntityInstanceId stateId, TurnResult turn)
     {
-        // Assign a replay-stable approval id + request time in the orchestrator (§3.1).
+        // Assign a replay-stable approval id + request time in the orchestrator.
         var captured = turn.ApprovalRequest!;
         var ar = captured with
         {
@@ -140,7 +140,7 @@ public sealed class AgentOrchestrator_v1 : BaseOrchestrator
             new ExecuteApprovedArgs(ar.ToolName, ar.Args, $"ik-{ar.ApprovalId}-exec"),
             StdRetry.Mutating);
 
-        // C0: re-enter the loop with a system-seeded turn so the model sees the action completed.
+        // Re-enter the loop with a system-seeded turn so the model sees the action completed.
         await SeedFollowupTurnAsync(context, input, stateId, $"[approved-action-result] {ar.ToolName} completed.");
     }
 

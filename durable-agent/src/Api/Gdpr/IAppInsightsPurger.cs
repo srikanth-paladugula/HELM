@@ -3,8 +3,8 @@ using Microsoft.Extensions.Logging;
 namespace DurableAgent.Api.Gdpr;
 
 /// <summary>
-/// Submits a hard-purge of a subject's telemetry from Application Insights / Log Analytics
-/// (spec Appendix C / 13c). The concrete implementation issues the Log Analytics
+/// Submits a hard-purge of a subject's telemetry from Application Insights / Log Analytics.
+/// The concrete implementation issues the Log Analytics
 /// <c>purge</c> operation; the default logs the intent so the pipeline is wired end-to-end
 /// without requiring the workspace data-plane in tests.
 /// </summary>

@@ -2,7 +2,7 @@ namespace DurableAgent.Contracts;
 
 /// <summary>
 /// One durable turn record kept in <c>ConversationStateEntity</c> for rehydration continuity
-/// (spec §4.4). Stores the typed facts extracted, never tool-response bodies (§15.4).
+///. Stores the typed facts extracted, never tool-response bodies.
 /// </summary>
 /// <param name="TurnId">The turn id.</param>
 /// <param name="Index">Monotonic turn index.</param>
@@ -15,7 +15,7 @@ public record TurnRecord(
     DateTimeOffset At, IReadOnlyList<MemoryFact> FactsExtracted);
 
 /// <summary>
-/// A typed, durable fact re-injected on session rehydration — NOT prose (spec §4.4, mitigates C3).
+/// A typed, durable fact re-injected on session rehydration — NOT prose.
 /// </summary>
 /// <param name="Kind">Fact category: <c>entity</c>, <c>decision</c>, <c>openTask</c>, <c>resourceId</c>, or <c>preference</c>.</param>
 /// <param name="Key">The fact key.</param>
@@ -23,8 +23,8 @@ public record TurnRecord(
 public record MemoryFact(string Kind, string Key, string Value);
 
 /// <summary>
-/// Mirrors the SDK's last compaction checkpoint for rehydration (spec §4.4). Carries only what
-/// re-primes an evicted session — never tool-response bodies (those are audit-only, §15.4).
+/// Mirrors the SDK's last compaction checkpoint for rehydration. Carries only what
+/// re-primes an evicted session — never tool-response bodies (those are audit-only).
 /// </summary>
 /// <param name="CheckpointId">The SDK checkpoint id.</param>
 /// <param name="Title">The checkpoint title.</param>
@@ -33,7 +33,7 @@ public record MemoryFact(string Kind, string Key, string Value);
 public record CheckpointMirror(string CheckpointId, string Title, string SdkSummary, DateTimeOffset At);
 
 /// <summary>
-/// The rehydration digest that re-primes an evicted Copilot session (spec §4.4). Composed of the
+/// The rehydration digest that re-primes an evicted Copilot session. Composed of the
 /// last checkpoint mirror, the durable fact store, and a few recent turns for continuity.
 /// </summary>
 /// <param name="Checkpoint">The SDK's compacted summary at the last checkpoint, if any.</param>

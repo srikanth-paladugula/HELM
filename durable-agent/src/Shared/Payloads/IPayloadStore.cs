@@ -3,9 +3,9 @@ using DurableAgent.Contracts;
 namespace DurableAgent.Shared.Payloads;
 
 /// <summary>
-/// Packs/unpacks content across a Durable Task boundary as a <see cref="PayloadRef"/> (spec §14.3).
+/// Packs/unpacks content across a Durable Task boundary as a <see cref="PayloadRef"/>.
 /// Content at or under the inline limit travels inline; larger content spills to a private,
-/// sha256-addressed blob. This is the uniform envelope that neutralizes the DTS payload ceiling (C4).
+/// sha256-addressed blob. This is the uniform envelope that neutralizes the DTS payload ceiling.
 /// </summary>
 public interface IPayloadStore
 {

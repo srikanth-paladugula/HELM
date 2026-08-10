@@ -7,7 +7,7 @@ namespace DurableAgent.Shared.Cosmos;
 
 /// <summary>
 /// <see cref="ITranscriptStore"/> over the Cosmos <c>messages</c> container via Managed Identity
-/// (spec §14.7). The document id is <c>{turnId}-{role}</c>, so appends are idempotent upserts (C2).
+///. The document id is <c>{turnId}-{role}</c>, so appends are idempotent upserts.
 /// </summary>
 public sealed class CosmosTranscriptStore : ITranscriptStore
 {

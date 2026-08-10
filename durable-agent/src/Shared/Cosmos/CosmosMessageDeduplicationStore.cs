@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace DurableAgent.Shared.Cosmos;
 
 /// <summary>
-/// <see cref="IMessageDeduplicationStore"/> backed by a Cosmos TTL container (spec §F6). Documents
+/// <see cref="IMessageDeduplicationStore"/> backed by a Cosmos TTL container. Documents
 /// are keyed by <c>{conversationId}:{clientMsgId}</c> with a Cosmos <c>ttl</c> property that
 /// matches the conversation TTL so they expire automatically. PK is <c>/conversationId</c>.
 /// </summary>

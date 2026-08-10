@@ -4,7 +4,7 @@ using DurableAgent.Worker.Entities;
 namespace DurableAgent.Worker.Activities;
 
 /// <summary>
-/// Gates mutating actions on a replay-stable idempotency key (spec §9.3, §10.1). The concrete
+/// Gates mutating actions on a replay-stable idempotency key. The concrete
 /// implementation talks to the <c>IdempotencyEntity</c> (wired with the Durable Task client in the
 /// worker host); the interface keeps the activities unit-testable.
 /// </summary>
@@ -25,8 +25,8 @@ public interface IIdempotencyGate
 }
 
 /// <summary>
-/// Publishes streaming turn events to the Web PubSub group <c>conv:{id}</c> (spec §10.1 step 7,
-/// §13.2). The concrete publisher lives in the API/streaming layer; this is the worker-side seam.
+/// Publishes streaming turn events to the Web PubSub group <c>conv:{id}</c> (step 7,
+///). The concrete publisher lives in the API/streaming layer; this is the worker-side seam.
 /// </summary>
 public interface IStreamPublisher
 {
@@ -47,8 +47,8 @@ public interface IStreamPublisher
 /// <summary>
 /// Publishes best-effort, non-durable intra-turn progress (reasoning / plan / tool / milestone) to
 /// the Cosmos <c>progress</c> store so the API can relay a live "background processing" feed and a
-/// persisted activity log to the client (spec §13.2). Metadata only — never tool bodies or secrets
-/// (§15.4, §16). All methods are fire-and-forget safe: failures must never break a turn.
+/// persisted activity log to the client. Metadata only — never tool bodies or secrets
+///. All methods are fire-and-forget safe: failures must never break a turn.
 /// </summary>
 public interface IProgressPublisher
 {
@@ -87,7 +87,7 @@ public interface IProgressPublisher
     Task MilestoneAsync(string conversationId, string turnId, string label, CancellationToken ct);
 }
 
-/// <summary>Provides the loaded agent profiles / personas (spec §11.8).</summary>
+/// <summary>Provides the loaded agent profiles / personas.</summary>
 public interface IProfileProvider
 {
     /// <summary>Gets a profile by persona key, falling back to <c>base</c>.</summary>
@@ -99,7 +99,7 @@ public interface IProfileProvider
     IReadOnlyList<AgentProfile> All { get; }
 }
 
-/// <summary>Emits per-turn telemetry to the observability store (spec §10.6, §15).</summary>
+/// <summary>Emits per-turn telemetry to the observability store.</summary>
 public interface ITelemetryEmitter
 {
     /// <summary>Emits per-turn telemetry.</summary>
@@ -110,7 +110,7 @@ public interface ITelemetryEmitter
 }
 
 /// <summary>
-/// Out-of-session tool execution for approved actions (spec §10.7). A thin, typed, resilient HTTP
+/// Out-of-session tool execution for approved actions. A thin, typed, resilient HTTP
 /// call to the tool's backing MCP server/API, forwarding the idempotency key downstream. Never
 /// exposed to the model.
 /// </summary>
@@ -125,13 +125,13 @@ public interface IToolInvoker
     Task<PayloadRef> InvokeAsync(string toolName, object args, string idempotencyKey, CancellationToken ct);
 }
 
-/// <summary>Sends approver notifications (Teams card / actionable email) (spec §10.2).</summary>
+/// <summary>Sends approver notifications (Teams card / actionable email).</summary>
 public interface IApprovalNotificationSender
 {
     /// <summary>Sends an approval notification with Approve/Reject deep links.</summary>
     /// <param name="conversationId">The conversation id.</param>
     /// <param name="request">The approval request.</param>
-    /// <param name="approvalToken">The signed approval token embedded in the action links (§7.4).</param>
+    /// <param name="approvalToken">The signed approval token embedded in the action links.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the notification is sent.</returns>
     Task SendAsync(string conversationId, ApprovalRequest request, string approvalToken, CancellationToken ct);
@@ -139,7 +139,7 @@ public interface IApprovalNotificationSender
 
 /// <summary>
 /// Validates the captured tool arguments for a specific tool before out-of-session execution
-/// (spec §F2). Prevents prompt-injection-crafted arguments from reaching the tool backend without
+///. Prevents prompt-injection-crafted arguments from reaching the tool backend without
 /// a schema check at the execution boundary.
 /// </summary>
 public interface IToolSchemaValidator
@@ -157,7 +157,7 @@ public interface IToolSchemaValidator
 
 /// <summary>
 /// Receives steering and cancellation signals from the Web PubSub control channel
-/// <c>ctrl:{conversationId}</c> during an in-flight <c>RunAgentTurn</c> activity (spec §F5, §11.12).
+/// <c>ctrl:{conversationId}</c> during an in-flight <c>RunAgentTurn</c> activity.
 /// The activity subscribes before <c>SendAndWaitAsync</c> and unsubscribes in the finally block,
 /// so the subscription lifecycle is bounded to exactly one turn.
 /// </summary>
@@ -173,7 +173,7 @@ public interface IControlChannelSubscriber
     IAsyncEnumerable<ControlMessage> SubscribeAsync(string conversationId, CancellationToken ct);
 }
 
-/// <summary>A steering or cancellation message received from the control channel (spec §11.12).</summary>
+/// <summary>A steering or cancellation message received from the control channel.</summary>
 /// <param name="Type">The message type: <c>steer</c> or <c>cancel</c>.</param>
 /// <param name="Message">For <c>steer</c>: the redirect message text. Null for <c>cancel</c>.</param>
 public sealed record ControlMessage(string Type, string? Message);

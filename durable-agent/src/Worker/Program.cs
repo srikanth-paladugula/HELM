@@ -1,4 +1,4 @@
-// DurableAgent.Worker — Durable Task worker host (spec §8–§11).
+// DurableAgent.Worker — Durable Task worker host.
 // Registers App Configuration + shared infrastructure + telemetry, the Durable Task worker/client
 // (Durable Task Scheduler backend), and the orchestrator/entities/activities.
 

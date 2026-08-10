@@ -1,7 +1,7 @@
 namespace DurableAgent.Shared.Tokens;
 
 /// <summary>
-/// Serializes per-<c>oid</c> token refresh (spec §7.3, §9.2). The full implementation is backed by
+/// Serializes per-<c>oid</c> token refresh. The full implementation is backed by
 /// the durable <c>TokenLeaseEntity</c> (Phase 3); this hook lets the broker in <c>Shared</c> stay
 /// free of a Durable Task dependency.
 /// </summary>
@@ -21,7 +21,7 @@ public interface ITokenLeaseGate
 }
 
 /// <summary>
-/// Refreshes a per-user GitHub token at the GitHub token endpoint (spec §7.3). Implemented in the
+/// Refreshes a per-user GitHub token at the GitHub token endpoint. Implemented in the
 /// <c>Linking</c> project (Phase 7); referenced here as a hook so the broker skeleton compiles.
 /// </summary>
 public interface IGitHubTokenRefresher
@@ -34,8 +34,8 @@ public interface IGitHubTokenRefresher
 }
 
 /// <summary>
-/// Owns per-<c>oid</c> GitHub tokens (spec §7.3). Layers on top of <c>ISecretProvider</c>; the raw
-/// token only ever lives in activity-local memory and is never logged or placed on a boundary (§16).
+/// Owns per-<c>oid</c> GitHub tokens. Layers on top of <c>ISecretProvider</c>; the raw
+/// token only ever lives in activity-local memory and is never logged or placed on a boundary.
 /// </summary>
 public interface ITokenBroker
 {

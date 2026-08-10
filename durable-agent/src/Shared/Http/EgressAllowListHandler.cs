@@ -5,7 +5,7 @@ namespace DurableAgent.Shared.Http;
 
 /// <summary>
 /// A <see cref="DelegatingHandler"/> that fails fast when an outbound request targets a host outside
-/// the configured egress allow-list (spec §14.4, §16). An empty allow-list permits all hosts.
+/// the configured egress allow-list. An empty allow-list permits all hosts.
 /// </summary>
 public sealed class EgressAllowListHandler : DelegatingHandler
 {

@@ -3,7 +3,7 @@ using Microsoft.DurableTask.Entities;
 
 namespace DurableAgent.Worker.Entities;
 
-/// <summary>The outcome of an idempotency <c>TryBegin</c> (spec §9.3).</summary>
+/// <summary>The outcome of an idempotency <c>TryBegin</c>.</summary>
 public enum IdempotencyStatus
 {
     /// <summary>The caller is the first to begin this key and should execute.</summary>
@@ -13,13 +13,13 @@ public enum IdempotencyStatus
     AlreadyDone,
 }
 
-/// <summary>The result of <c>TryBegin</c>, carrying the stored result when already done (spec §9.3).</summary>
+/// <summary>The result of <c>TryBegin</c>, carrying the stored result when already done.</summary>
 /// <param name="Status">Whether the action started or was already done.</param>
 /// <param name="Result">The stored result payload when <see cref="IdempotencyStatus.AlreadyDone"/>.</param>
 public sealed record IdempotencyResult(IdempotencyStatus Status, PayloadRef? Result);
 
 /// <summary>
-/// Idempotency state for a single key (spec §9.3). The entity instance id is the idempotency key,
+/// Idempotency state for a single key. The entity instance id is the idempotency key,
 /// so this state tracks one action: started, and (once complete) its stored result.
 /// </summary>
 public sealed class IdempotencyState
@@ -55,7 +55,7 @@ public sealed class IdempotencyState
     }
 }
 
-/// <summary>Durable entity wrapper over <see cref="IdempotencyState"/> (spec §9.3).</summary>
+/// <summary>Durable entity wrapper over <see cref="IdempotencyState"/>.</summary>
 public sealed class IdempotencyEntity : TaskEntity<IdempotencyState>
 {
     /// <inheritdoc />

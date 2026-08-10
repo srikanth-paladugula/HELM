@@ -4,9 +4,9 @@ using DurableAgent.Contracts;
 namespace DurableAgent.Worker.Copilot;
 
 /// <summary>
-/// Builds the cold-start prime prompt from the rehydration digest (spec §11.3):
+/// Builds the cold-start prime prompt from the rehydration digest:
 /// <c>[Checkpoint] + [Facts] + [Recent] + [User]</c>. Tool-response bodies are never re-injected
-/// (audit-only, §15.4). Pure logic — unit-testable.
+/// (audit-only). Pure logic — unit-testable.
 /// </summary>
 public static class PrimePromptBuilder
 {

@@ -7,7 +7,7 @@ using Microsoft.DurableTask.Entities;
 namespace DurableAgent.Worker.Hosting;
 
 /// <summary>
-/// The real <see cref="ITokenLeaseGate"/> (spec §9.2), backed by the <see cref="TokenLeaseEntity"/>
+/// The real <see cref="ITokenLeaseGate"/>, backed by the <see cref="TokenLeaseEntity"/>
 /// reached through the Durable Task client. Serializes per-<c>oid</c> GitHub token refresh. Entity
 /// signals are one-way, so acquisition is confirmed by reading the entity's <c>Held</c> state after
 /// signaling <c>Acquire</c>; the entity's stale-lease TTL guarantees a crashed holder cannot block

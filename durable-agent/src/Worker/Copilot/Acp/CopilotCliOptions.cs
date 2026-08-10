@@ -5,7 +5,7 @@ namespace DurableAgent.Worker.Copilot.Acp;
 /// <summary>
 /// Local/dev options for driving the GitHub Copilot CLI as an ACP server over stdio
 /// (<c>copilot --acp --stdio</c>). Bound from the <c>Cli</c> configuration section. In production the
-/// design targets a CLI fleet via <c>RuntimeConnection.ForUri</c> (spec §11.2); this adapter is the
+/// design targets a CLI fleet via <c>RuntimeConnection.ForUri</c>; this adapter is the
 /// self-hosted, single-node path used when <see cref="Enabled"/> is set.
 /// </summary>
 public sealed class CopilotCliOptions
@@ -24,7 +24,7 @@ public sealed class CopilotCliOptions
 
     /// <summary>
     /// Auto-approve all tools (<c>--allow-all-tools</c>). Required for non-interactive turns; the
-    /// durable high-impact approval path is enforced separately (spec §8.4) and is out of scope for
+    /// durable high-impact approval path is enforced separately and is out of scope for
     /// the local adapter.
     /// </summary>
     public bool AllowAllTools { get; set; } = true;

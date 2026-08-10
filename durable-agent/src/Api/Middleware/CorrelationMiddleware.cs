@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 namespace DurableAgent.Api.Middleware;
 
 /// <summary>
-/// Seeds the ambient <see cref="CorrelationContext"/> from the request (spec §3.4, §15.1): the
+/// Seeds the ambient <see cref="CorrelationContext"/> from the request: the
 /// conversation id from the route and the caller's <c>oid</c> from the token, so every span/log/metric
 /// emitted while handling the request carries the mandatory correlation dimensions.
 /// </summary>

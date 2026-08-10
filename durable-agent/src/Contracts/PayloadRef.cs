@@ -11,9 +11,9 @@ public enum PayloadKind
 }
 
 /// <summary>
-/// Carries data across a Durable Task boundary either inline or as a blob pointer (spec §4.1, D4).
+/// Carries data across a Durable Task boundary either inline or as a blob pointer.
 /// Producers call <c>IPayloadStore.PackAsync</c>; consumers call <c>IPayloadStore.UnpackAsync</c>.
-/// This is the uniform envelope that neutralizes the DTS ~1 MB payload ceiling (C4).
+/// This is the uniform envelope that neutralizes the DTS ~1 MB payload ceiling.
 /// </summary>
 public record PayloadRef
 {

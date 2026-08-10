@@ -1,7 +1,7 @@
 namespace DurableAgent.Shared.Tokens;
 
 /// <summary>
-/// Thrown when a per-user GitHub token cannot be refreshed and the user must re-link (spec §7.3).
+/// Thrown when a per-user GitHub token cannot be refreshed and the user must re-link.
 /// Surfaces as a terminal "re-link required" turn.
 /// </summary>
 public sealed class ReLinkRequiredException : Exception

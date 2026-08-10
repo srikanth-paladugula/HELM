@@ -8,7 +8,7 @@ using OpenTelemetry.Trace;
 
 namespace DurableAgent.Shared.Telemetry;
 
-/// <summary>Well-known ActivitySource / meter names for the agent (spec §15.5).</summary>
+/// <summary>Well-known ActivitySource / meter names for the agent.</summary>
 public static class AgentTelemetry
 {
     /// <summary>The Durable Task SDK ActivitySource; emits orchestration/activity/timer spans.</summary>
@@ -16,7 +16,7 @@ public static class AgentTelemetry
 
     /// <summary>
     /// The Copilot SDK ActivitySource; emits the model span and per-tool spans. Aligned with the
-    /// SDK's <c>TelemetryConfig</c> in Phase 4 (§11.4).
+    /// SDK's <c>TelemetryConfig</c> in Phase 4.
     /// </summary>
     public const string CopilotSourceName = "GitHub.Copilot";
 
@@ -24,7 +24,7 @@ public static class AgentTelemetry
     public const string AgentSourceName = "DurableAgent";
 }
 
-/// <summary>Extensions that bootstrap Azure Monitor OpenTelemetry for the agent (spec §15.5/§15.6).</summary>
+/// <summary>Extensions that bootstrap Azure Monitor OpenTelemetry for the agent.</summary>
 public static class TelemetryExtensions
 {
     /// <summary>

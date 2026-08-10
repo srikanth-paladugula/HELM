@@ -9,10 +9,10 @@ using Microsoft.DurableTask.Entities;
 namespace DurableAgent.Worker.Orchestrators;
 
 /// <summary>
-/// Shared base for version-suffixed orchestrators (spec §8.1). Holds <b>only pure, deterministic
+/// Shared base for version-suffixed orchestrators. Holds <b>only pure, deterministic
 /// helpers</b> that compute values — never anything that schedules a durable operation
 /// (<c>CallActivity</c>/<c>WaitForExternalEvent</c>/<c>CreateTimer</c>). The durable call sequence is
-/// frozen per concrete version so a shared edit can never break in-flight instances (C1).
+/// frozen per concrete version so a shared edit can never break in-flight instances.
 /// </summary>
 public abstract class BaseOrchestrator : TaskOrchestrator<AgentInput, object?>
 {

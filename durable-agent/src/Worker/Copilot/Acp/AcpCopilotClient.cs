@@ -10,7 +10,7 @@ namespace DurableAgent.Worker.Copilot.Acp;
 /// An <see cref="ICopilotClient"/> backed by a single GitHub Copilot CLI process running as an ACP
 /// server (<c>copilot --acp --stdio</c>). One process serves many sessions; each turn opens a fresh
 /// ACP session and primes context from the conversation digest (worker-side session resume by our own
-/// id is not part of ACP, so <see cref="ResumeSessionAsync"/> defers to create — spec §11.3). The
+/// id is not part of ACP, so <see cref="ResumeSessionAsync"/> defers to create). The
 /// class also implements <see cref="IAcpTurnRunner"/> to drive prompt turns for its sessions.
 /// </summary>
 internal sealed class AcpCopilotClient : ICopilotClient, IAcpTurnRunner, IAsyncDisposable
@@ -34,7 +34,7 @@ internal sealed class AcpCopilotClient : ICopilotClient, IAcpTurnRunner, IAsyncD
     /// <param name="connection">The ACP stdio connection (already started).</param>
     /// <param name="options">The CLI options.</param>
     /// <param name="logger">Logger.</param>
-    /// <param name="progress">The intra-turn progress publisher (§13.2).</param>
+    /// <param name="progress">The intra-turn progress publisher.</param>
     public AcpCopilotClient(AcpConnection connection, CopilotCliOptions options, ILogger logger, IProgressPublisher progress)
     {
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
@@ -45,7 +45,7 @@ internal sealed class AcpCopilotClient : ICopilotClient, IAcpTurnRunner, IAsyncD
         _connection.OnRequest = HandleRequestAsync;
     }
 
-    /// <summary>Per-ACP-session correlation + coalescing state for intra-turn progress (§13.2).</summary>
+    /// <summary>Per-ACP-session correlation + coalescing state for intra-turn progress.</summary>
     private sealed class ProgressContext(string conversationId, string turnId)
     {
         public string ConversationId { get; } = conversationId;
@@ -91,7 +91,7 @@ internal sealed class AcpCopilotClient : ICopilotClient, IAcpTurnRunner, IAsyncD
             ?? throw new InvalidOperationException("ACP session/new returned no sessionId.");
 
         // Correlate this ACP session with its conversation + turn so streamed updates (reasoning,
-        // tool calls, plan) can be surfaced as intra-turn progress (§13.2). One session == one turn.
+        // tool calls, plan) can be surfaced as intra-turn progress. One session == one turn.
         if (config.ConversationId is { Length: > 0 } cid && config.TurnId is { Length: > 0 } tid)
         {
             _progressContexts[acpSessionId] = new ProgressContext(cid, tid);
@@ -370,7 +370,7 @@ internal sealed class AcpCopilotClient : ICopilotClient, IAcpTurnRunner, IAsyncD
         EmitProgress(_progress.PlanAsync(ctx.ConversationId, ctx.TurnId, text, CancellationToken.None));
     }
 
-    /// <summary>Fire-and-forget a progress write; ordering is preserved by the event's Seq (§13.2).</summary>
+    /// <summary>Fire-and-forget a progress write; ordering is preserved by the event's Seq.</summary>
     private void EmitProgress(Task publish)
     {
         _ = publish.ContinueWith(
@@ -388,7 +388,7 @@ internal sealed class AcpCopilotClient : ICopilotClient, IAcpTurnRunner, IAsyncD
         }
 
         // Local adapter: auto-approve when allow-all is configured (the durable high-impact approval
-        // path, spec §8.4, is enforced out-of-session and is not modeled by this local adapter).
+        // path, is enforced out-of-session and is not modeled by this local adapter).
         if (_options.AllowAllTools && parameters["options"] is JsonArray options)
         {
             foreach (var option in options.OfType<JsonObject>())

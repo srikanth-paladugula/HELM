@@ -2,7 +2,7 @@ using System.Security.Claims;
 
 namespace DurableAgent.Api.Security;
 
-/// <summary>Helpers for reading the caller's identity from the Entra token (spec §6.2).</summary>
+/// <summary>Helpers for reading the caller's identity from the Entra token.</summary>
 public static class ApiClaims
 {
     private const string OidClaim = "http://schemas.microsoft.com/identity/claims/objectidentifier";

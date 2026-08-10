@@ -6,13 +6,13 @@ using Microsoft.Extensions.Options;
 
 namespace DurableAgent.Api.Streaming;
 
-/// <summary>A scoped Web PubSub client access grant (spec §13.2).</summary>
+/// <summary>A scoped Web PubSub client access grant.</summary>
 /// <param name="Url">The client access URL (includes the access token).</param>
 public sealed record WebPubSubClientAccess(string Url);
 
 /// <summary>
-/// Publishes to Web PubSub groups and mints scoped client access URLs (spec §13.2). The token stream
-/// is a non-durable plane distinct from DTS <c>customStatus</c> milestones (C6).
+/// Publishes to Web PubSub groups and mints scoped client access URLs. The token stream
+/// is a non-durable plane distinct from DTS <c>customStatus</c> milestones.
 /// </summary>
 public interface IWebPubSubPublisher
 {
@@ -23,7 +23,7 @@ public interface IWebPubSubPublisher
     /// <returns>A task that completes when published.</returns>
     public Task PublishToGroupAsync(string group, string json, CancellationToken ct);
 
-    /// <summary>Mints a client access URL scoped to a conversation's group (spec §6.4).</summary>
+    /// <summary>Mints a client access URL scoped to a conversation's group.</summary>
     /// <param name="conversationId">The conversation id.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The scoped client access.</returns>
@@ -32,7 +32,7 @@ public interface IWebPubSubPublisher
 
 /// <summary>
 /// <see cref="IWebPubSubPublisher"/> backed by <see cref="WebPubSubServiceClient"/> via Managed
-/// Identity (spec §13.2). Client access is scoped to the conversation's group only.
+/// Identity. Client access is scoped to the conversation's group only.
 /// </summary>
 public sealed class WebPubSubPublisher : IWebPubSubPublisher
 {

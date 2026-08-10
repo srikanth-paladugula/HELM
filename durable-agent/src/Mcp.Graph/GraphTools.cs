@@ -4,9 +4,9 @@ using ModelContextProtocol.Server;
 namespace DurableAgent.Mcp.Graph;
 
 /// <summary>
-/// Reference Microsoft Graph MCP tools (spec §12). Read-only tools (mail/calendar/files) are the
+/// Reference Microsoft Graph MCP tools. Read-only tools (mail/calendar/files) are the
 /// default; write tools flip to mutating (<c>Destructive</c>) and accept an idempotency key so
-/// <c>ExecuteApprovedAction</c> can invoke them idempotently after a durable approval (§10.3/§11.11.1).
+/// <c>ExecuteApprovedAction</c> can invoke them idempotently after a durable approval.
 /// The backing identity must never exceed the user's own rights (least privilege). Bodies here are
 /// stubs — a production server calls Microsoft Graph with a least-privilege token.
 /// </summary>

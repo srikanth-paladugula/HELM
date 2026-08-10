@@ -1,6 +1,6 @@
 namespace DurableAgent.Shared.Options;
 
-/// <summary>Azure credential/identity settings (spec §3.6, config section <c>Azure</c>).</summary>
+/// <summary>Azure credential/identity settings (config section <c>Azure</c>).</summary>
 public sealed class AzureOptions
 {
     /// <summary>Configuration section name.</summary>
@@ -30,7 +30,7 @@ public sealed class DtsOptions
     public string ConnectionString { get; set; } = "";
 }
 
-/// <summary>Payload envelope settings (spec §14.3, config section <c>Payload</c>).</summary>
+/// <summary>Payload envelope settings (config section <c>Payload</c>).</summary>
 public sealed class PayloadOptions
 {
     /// <summary>Configuration section name.</summary>
@@ -40,7 +40,7 @@ public sealed class PayloadOptions
     public int InlineMaxBytes { get; set; } = 204_800;
 }
 
-/// <summary>Blob store settings (spec §14.3/§14.6, config section <c>Blob</c>).</summary>
+/// <summary>Blob store settings (config section <c>Blob</c>).</summary>
 public sealed class BlobOptions
 {
     /// <summary>Configuration section name.</summary>
@@ -63,7 +63,7 @@ public sealed class BlobOptions
     public string ArtifactsContainer { get; set; } = "artifacts";
 }
 
-/// <summary>Secret provider settings (spec §14.5, config section <c>Secrets</c>).</summary>
+/// <summary>Secret provider settings (config section <c>Secrets</c>).</summary>
 public sealed class SecretsOptions
 {
     /// <summary>Configuration section name.</summary>
@@ -73,7 +73,7 @@ public sealed class SecretsOptions
     public int CacheTtlSeconds { get; set; } = 300;
 }
 
-/// <summary>Cosmos DB conversation-store settings (spec §14.7, config section <c>Cosmos</c>).</summary>
+/// <summary>Cosmos DB conversation-store settings (config section <c>Cosmos</c>).</summary>
 public sealed class CosmosOptions
 {
     /// <summary>Configuration section name.</summary>
@@ -106,20 +106,20 @@ public sealed class CosmosOptions
     /// <summary>Transcript retention TTL in days (<c>-1</c> = no expiry).</summary>
     public int TranscriptTtlDays { get; set; } = 365;
 
-    /// <summary>Cosmos container for webhook delivery-id nonces (TTL-enabled, §F3).</summary>
+    /// <summary>Cosmos container for webhook delivery-id nonces (TTL-enabled).</summary>
     public string WebhookNoncesContainer { get; set; } = "webhook-nonces";
 
-    /// <summary>Cosmos container for Cosmos-backed client-message-id dedup overflow (TTL-enabled, §F6).</summary>
+    /// <summary>Cosmos container for Cosmos-backed client-message-id dedup overflow (TTL-enabled).</summary>
     public string DedupContainer { get; set; } = "message-dedup";
 
-    /// <summary>Intra-turn progress/activity container (PK <c>/conversationId</c>, TTL-enabled, §13.2).</summary>
+    /// <summary>Intra-turn progress/activity container (PK <c>/conversationId</c>, TTL-enabled).</summary>
     public string ProgressContainer { get; set; } = "progress";
 
     /// <summary>Progress/activity retention TTL in days (container-level auto-expiry).</summary>
     public int ProgressTtlDays { get; set; } = 7;
 }
 
-/// <summary>Standard resilience handler tuning (spec §14.4).</summary>
+/// <summary>Standard resilience handler tuning.</summary>
 public sealed class StandardResilienceOptions
 {
     /// <summary>Total outbound request timeout in seconds.</summary>
@@ -135,7 +135,7 @@ public sealed class StandardResilienceOptions
     public double CircuitBreakerFailureRatio { get; set; } = 0.1;
 }
 
-/// <summary>Outbound HTTP settings (spec §14.4, config section <c>Http</c>).</summary>
+/// <summary>Outbound HTTP settings (config section <c>Http</c>).</summary>
 public sealed class HttpOptions
 {
     /// <summary>Configuration section name.</summary>
@@ -148,7 +148,7 @@ public sealed class HttpOptions
     public string EgressAllowList { get; set; } = "";
 }
 
-/// <summary>Telemetry/observability settings (spec §15, config section <c>Telemetry</c>).</summary>
+/// <summary>Telemetry/observability settings (config section <c>Telemetry</c>).</summary>
 public sealed class TelemetryOptions
 {
     /// <summary>Configuration section name.</summary>
@@ -189,7 +189,7 @@ public sealed class AppInsightsOptions
     public string? ConnectionString { get; set; }
 }
 
-/// <summary>Key Vault settings (spec §14.1, config section <c>KeyVault</c>).</summary>
+/// <summary>Key Vault settings (config section <c>KeyVault</c>).</summary>
 public sealed class KeyVaultOptions
 {
     /// <summary>Configuration section name.</summary>
@@ -202,7 +202,7 @@ public sealed class KeyVaultOptions
     public bool DisableServerCertificateValidation { get; set; }
 }
 
-/// <summary>Azure App Configuration settings (spec §14.8, config section <c>AppConfig</c>).</summary>
+/// <summary>Azure App Configuration settings (config section <c>AppConfig</c>).</summary>
 public sealed class AppConfigOptions
 {
     /// <summary>Configuration section name.</summary>
@@ -216,8 +216,8 @@ public sealed class AppConfigOptions
 }
 
 /// <summary>
-/// Per-user and per-source rate limiting for the API layer (spec §F1, config section <c>RateLimit</c>).
-/// All values are configurable from Azure App Configuration (§14.8) via <c>IOptionsMonitor</c>.
+/// Per-user and per-source rate limiting for the API layer (config section <c>RateLimit</c>).
+/// All values are configurable from Azure App Configuration via <c>IOptionsMonitor</c>.
 /// </summary>
 public sealed class RateLimitOptions
 {
@@ -258,24 +258,24 @@ public sealed class RateLimitOptions
     public int MaxWebhookBodyBytes { get; set; } = 65_536;
 }
 
-/// <summary>Rate-limit / budget / runaway guards (Appendix C, config section <c>Limits</c>).</summary>
+/// <summary>Rate-limit / budget / runaway guards (config section <c>Limits</c>).</summary>
 public sealed class LimitsOptions
 {
     /// <summary>Configuration section name.</summary>
     public const string Section = "Limits";
 
-    /// <summary>Max concurrent in-flight turns per user (13a).</summary>
+    /// <summary>Max concurrent in-flight turns per user.</summary>
     public int MaxConcurrentTurnsPerOid { get; set; } = 3;
 
-    /// <summary>Max tool calls within a single turn (13b).</summary>
+    /// <summary>Max tool calls within a single turn.</summary>
     public int MaxToolCallsPerTurn { get; set; } = 25;
 
-    /// <summary>Max turns in a single conversation (13b).</summary>
+    /// <summary>Max turns in a single conversation.</summary>
     public int MaxTurnsPerConversation { get; set; } = 200;
 
-    /// <summary>Max premium requests (cost budget) per conversation (13b).</summary>
+    /// <summary>Max premium requests (cost budget) per conversation.</summary>
     public int MaxPremiumRequestsPerConversation { get; set; } = 100;
 
-    /// <summary>Max in-attempt rate-limit backoff retries per turn (13a).</summary>
+    /// <summary>Max in-attempt rate-limit backoff retries per turn.</summary>
     public int RateLimitMaxRetries { get; set; } = 3;
 }

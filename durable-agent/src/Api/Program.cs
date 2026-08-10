@@ -1,4 +1,4 @@
-// DurableAgent.Api — ASP.NET Core minimal API host (spec §5, §6, §13).
+// DurableAgent.Api — ASP.NET Core minimal API host.
 // Wires App Configuration + shared infrastructure, Entra JWT auth, the Durable Task client,
 // Web PubSub streaming, and the conversation / chat / approval / webhook / linking routes.
 

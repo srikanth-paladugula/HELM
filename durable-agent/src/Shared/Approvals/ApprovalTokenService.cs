@@ -8,7 +8,7 @@ namespace DurableAgent.Shared.Approvals;
 
 /// <summary>
 /// <see cref="IApprovalTokenIssuer"/> using an HMAC-signed <c>base64url(payload).hmac</c> token
-/// (spec §7.4). The HMAC key comes from Key Vault via <see cref="ISecretProvider"/>; the payload
+///. The HMAC key comes from Key Vault via <see cref="ISecretProvider"/>; the payload
 /// carries the conversation, approval, approver, and expiry.
 /// </summary>
 public sealed class ApprovalTokenService : IApprovalTokenIssuer

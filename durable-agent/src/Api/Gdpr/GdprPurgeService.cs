@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace DurableAgent.Api.Gdpr;
 
 /// <summary>
-/// GDPR hard-purge escalation (spec Appendix C / 13c). Beyond the soft-delete performed on
+/// GDPR hard-purge escalation. Beyond the soft-delete performed on
 /// <c>DELETE /conversations/{id}</c> (terminate + remove transcript + conversation doc), this
 /// escalates to a durable, idempotent hard purge: it terminates the instance, deletes the
 /// transcript and conversation record, and submits a telemetry purge. Each step tolerates

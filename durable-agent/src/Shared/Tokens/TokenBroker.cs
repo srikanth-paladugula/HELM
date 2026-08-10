@@ -5,7 +5,7 @@ using DurableAgent.Shared.Secrets;
 namespace DurableAgent.Shared.Tokens;
 
 /// <summary>
-/// Skeleton <see cref="ITokenBroker"/> implementing the §7.3 read/lease/refresh flow: return the
+/// Skeleton <see cref="ITokenBroker"/> implementing the read/lease/refresh flow: return the
 /// cached token while it is comfortably unexpired, otherwise serialize a refresh via
 /// <see cref="ITokenLeaseGate"/> and delegate the actual GitHub exchange to
 /// <see cref="IGitHubTokenRefresher"/>. The refresher and lease gate are wired in later phases.

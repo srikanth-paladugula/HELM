@@ -1,19 +1,19 @@
 namespace DurableAgent.Contracts;
 
 /// <summary>
-/// Every configuration key from spec §18, declared once in <c>IConfiguration</c> path form (colon-
-/// separated) so there are no magic strings at call sites (spec §3.7). Options binding (§14.8),
-/// <c>ISecretProvider</c> (§14.5) and <c>ITokenBroker</c> (§7.3) reference these exclusively.
+/// Every configuration key from, declared once in <c>IConfiguration</c> path form (colon-
+/// separated) so there are no magic strings at call sites. Options binding,
+/// <c>ISecretProvider</c> and <c>ITokenBroker</c> reference these exclusively.
 /// </summary>
 public static class ConfigKeys
 {
-    /// <summary>User-Assigned MI clientId used in prod (<c>ManagedIdentityCredential</c>); ignored locally (§3.6).</summary>
+    /// <summary>User-Assigned MI clientId used in prod (<c>ManagedIdentityCredential</c>); ignored locally.</summary>
     public const string AzureManagedIdentityClientId = "Azure:ManagedIdentityClientId";
 
-    /// <summary>Azure App Configuration endpoint; the provider loads the rest of §18 by env label (§14.8).</summary>
+    /// <summary>Azure App Configuration endpoint; the provider loads the rest of by env label.</summary>
     public const string AppConfigEndpoint = "AppConfig:Endpoint";
 
-    /// <summary>App Configuration sentinel key that triggers dynamic <c>IOptionsMonitor</c> refresh (§14.8).</summary>
+    /// <summary>App Configuration sentinel key that triggers dynamic <c>IOptionsMonitor</c> refresh.</summary>
     public const string AppConfigSentinel = "AppConfig:Sentinel";
 
     /// <summary>Durable Task Scheduler endpoint.</summary>
@@ -52,34 +52,34 @@ public static class ConfigKeys
     /// <summary>Payload store container name.</summary>
     public const string BlobContainer = "Blob:Container";
 
-    /// <summary>Business-artifact store container name (§14.6), separate from payloads/audit.</summary>
+    /// <summary>Business-artifact store container name, separate from payloads/audit.</summary>
     public const string BlobArtifactsContainer = "Blob:ArtifactsContainer";
 
-    /// <summary>Outbound HTTP total-request timeout in seconds (§14.4).</summary>
+    /// <summary>Outbound HTTP total-request timeout in seconds.</summary>
     public const string HttpStandardResilienceTotalRequestTimeoutSeconds = "Http:StandardResilience:TotalRequestTimeoutSeconds";
 
-    /// <summary>Outbound HTTP per-attempt timeout in seconds (§14.4).</summary>
+    /// <summary>Outbound HTTP per-attempt timeout in seconds.</summary>
     public const string HttpStandardResilienceAttemptTimeoutSeconds = "Http:StandardResilience:AttemptTimeoutSeconds";
 
-    /// <summary>Outbound HTTP retry max attempts, idempotent verbs only (§14.4).</summary>
+    /// <summary>Outbound HTTP retry max attempts, idempotent verbs only.</summary>
     public const string HttpStandardResilienceRetryMaxAttempts = "Http:StandardResilience:RetryMaxAttempts";
 
-    /// <summary>Outbound HTTP circuit-breaker failure ratio (§14.4).</summary>
+    /// <summary>Outbound HTTP circuit-breaker failure ratio.</summary>
     public const string HttpStandardResilienceCircuitBreakerFailureRatio = "Http:StandardResilience:CircuitBreakerFailureRatio";
 
-    /// <summary>Comma-separated outbound host allow-list (§14.4, §16).</summary>
+    /// <summary>Comma-separated outbound host allow-list.</summary>
     public const string HttpEgressAllowList = "Http:EgressAllowList";
 
-    /// <summary><c>ISecretProvider</c> in-memory cache TTL in seconds (§14.5).</summary>
+    /// <summary><c>ISecretProvider</c> in-memory cache TTL in seconds.</summary>
     public const string SecretsCacheTtlSeconds = "Secrets:CacheTtlSeconds";
 
-    /// <summary>Enabled webhook source keys (§6.5).</summary>
+    /// <summary>Enabled webhook source keys.</summary>
     public const string WebhookSources = "Webhook:Sources";
 
-    /// <summary>Webhook timestamp/nonce replay window in seconds (§6.5).</summary>
+    /// <summary>Webhook timestamp/nonce replay window in seconds.</summary>
     public const string WebhookSignatureToleranceSeconds = "Webhook:SignatureToleranceSeconds";
 
-    /// <summary>Cosmos DB account URI (MI auth, §14.7).</summary>
+    /// <summary>Cosmos DB account URI (MI auth).</summary>
     public const string CosmosEndpoint = "Cosmos:Endpoint";
 
     /// <summary>Cosmos database name.</summary>
@@ -121,7 +121,7 @@ public static class ConfigKeys
     /// <summary>Current orchestrator version (e.g. <c>v1</c>).</summary>
     public const string OrchestratorCurrentVersion = "Orchestrator:CurrentVersion";
 
-    // ── Rate limiting (§F1) ─────────────────────────────────────────────────────────────────────
+    // ── Rate limiting ─────────────────────────────────────────────────────────────────────
 
     /// <summary>Whether per-user API rate limiting is enabled.</summary>
     public const string RateLimitEnabled = "RateLimit:Enabled";
@@ -150,21 +150,21 @@ public static class ConfigKeys
     /// <summary>Maximum inbound webhook request body size in bytes (default 64 KB).</summary>
     public const string RateLimitMaxWebhookBodyBytes = "RateLimit:MaxWebhookBodyBytes";
 
-    // ── Cosmos extended containers (§F3, §F6) ───────────────────────────────────────────────────
+    // ── Cosmos extended containers ───────────────────────────────────────────────────
 
-    /// <summary>Cosmos container for webhook delivery-id nonces (TTL-enabled, §F3).</summary>
+    /// <summary>Cosmos container for webhook delivery-id nonces (TTL-enabled).</summary>
     public const string CosmosWebhookNoncesContainer = "Cosmos:WebhookNoncesContainer";
 
-    /// <summary>Cosmos container for Cosmos-backed client-message-id dedup overflow (TTL-enabled, §F6).</summary>
+    /// <summary>Cosmos container for Cosmos-backed client-message-id dedup overflow (TTL-enabled).</summary>
     public const string CosmosDedupContainer = "Cosmos:DedupContainer";
 
     /// <summary>Conversation TTL in days.</summary>
     public const string ConversationTtlDays = "Conversation:TtlDays";
 
-    /// <summary>Max inline payload size in bytes before spilling to Blob (§14.3).</summary>
+    /// <summary>Max inline payload size in bytes before spilling to Blob.</summary>
     public const string PayloadInlineMaxBytes = "Payload:InlineMaxBytes";
 
-    /// <summary>Max serialized durable entity state size in bytes (§9.1).</summary>
+    /// <summary>Max serialized durable entity state size in bytes.</summary>
     public const string EntityMaxStateBytes = "Entity:MaxStateBytes";
 
     /// <summary>Default approval SLA (timespan).</summary>
@@ -173,7 +173,7 @@ public static class ConfigKeys
     /// <summary>OTLP/App Insights exporter endpoint.</summary>
     public const string TelemetryOtlpEndpoint = "Telemetry:OtlpEndpoint";
 
-    /// <summary>Audit blob container for tool-response bodies (§15.4).</summary>
+    /// <summary>Audit blob container for tool-response bodies.</summary>
     public const string TelemetryAuditBlobContainer = "Telemetry:AuditBlobContainer";
 
     /// <summary>Whether to write full tool request/response bodies to the audit Blob.</summary>
@@ -182,10 +182,10 @@ public static class ConfigKeys
     /// <summary>Whether to redact secrets before emitting tool telemetry.</summary>
     public const string TelemetryRedactSecrets = "Telemetry:RedactSecrets";
 
-    /// <summary>Enable persistent CLI sessions so checkpoints survive and resume (§11.5).</summary>
+    /// <summary>Enable persistent CLI sessions so checkpoints survive and resume.</summary>
     public const string CompactionInfiniteSessionsEnabled = "Compaction:InfiniteSessionsEnabled";
 
-    /// <summary>Call <c>Compaction.Compact()</c> before parking on a long approval/hand-off (§11.5).</summary>
+    /// <summary>Call <c>Compaction.Compact</c> before parking on a long approval/hand-off.</summary>
     public const string CompactionProactiveCompactBeforePark = "Compaction:ProactiveCompactBeforePark";
 
     /// <summary>Background auto-compaction threshold at <c>CreateSession</c> (rarely changed).</summary>
@@ -215,33 +215,33 @@ public static class ConfigKeys
     /// <summary>Base URL Grafana data links use to deep-link an instance into the DTS dashboard.</summary>
     public const string GrafanaDtsDashboardBaseUrl = "Grafana:DtsDashboardBaseUrl";
 
-    /// <summary>Folder/section of <c>AgentProfile</c> definitions (base + personas, §11.8).</summary>
+    /// <summary>Folder/section of <c>AgentProfile</c> definitions (base + personas).</summary>
     public const string AgentProfilesPath = "Agent:ProfilesPath";
 
     /// <summary>Default persona key (<c>base</c>).</summary>
     public const string AgentDefaultPersona = "Agent:DefaultPersona";
 
-    /// <summary>Fact extraction mode: <c>Inline</c> (default) or <c>DedicatedPass</c> (§11.6).</summary>
+    /// <summary>Fact extraction mode: <c>Inline</c> (default) or <c>DedicatedPass</c>.</summary>
     public const string TurnFactExtractionMode = "Turn:FactExtractionMode";
 
-    /// <summary>Checkpoint summary source: <c>SdkNative</c> or <c>EnvelopeOnly</c> (§11.6).</summary>
+    /// <summary>Checkpoint summary source: <c>SdkNative</c> or <c>EnvelopeOnly</c>.</summary>
     public const string TurnCheckpointSummarySource = "Turn:CheckpointSummarySource";
 
-    /// <summary>Validate structured output; on failure use the malformed-envelope fallback (§11.6).</summary>
+    /// <summary>Validate structured output; on failure use the malformed-envelope fallback.</summary>
     public const string TurnEnvelopeSchemaStrict = "Turn:EnvelopeSchemaStrict";
 
-    /// <summary>Max concurrent in-flight turns per user (rate-limit guard, Appendix C / 13a).</summary>
+    /// <summary>Max concurrent in-flight turns per user (rate-limit guard).</summary>
     public const string LimitsMaxConcurrentTurnsPerOid = "Limits:MaxConcurrentTurnsPerOid";
 
-    /// <summary>Max tool calls allowed within a single turn (runaway guard, Appendix C / 13b).</summary>
+    /// <summary>Max tool calls allowed within a single turn (runaway guard).</summary>
     public const string LimitsMaxToolCallsPerTurn = "Limits:MaxToolCallsPerTurn";
 
-    /// <summary>Max turns allowed in a single conversation (runaway guard, Appendix C / 13b).</summary>
+    /// <summary>Max turns allowed in a single conversation (runaway guard).</summary>
     public const string LimitsMaxTurnsPerConversation = "Limits:MaxTurnsPerConversation";
 
-    /// <summary>Max premium requests (cost budget) per conversation (Appendix C / 13b).</summary>
+    /// <summary>Max premium requests (cost budget) per conversation.</summary>
     public const string LimitsMaxPremiumRequestsPerConversation = "Limits:MaxPremiumRequestsPerConversation";
 
-    /// <summary>Max in-attempt rate-limit backoff retries for a turn (Appendix C / 13a).</summary>
+    /// <summary>Max in-attempt rate-limit backoff retries for a turn.</summary>
     public const string LimitsRateLimitMaxRetries = "Limits:RateLimitMaxRetries";
 }

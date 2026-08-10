@@ -4,9 +4,9 @@ using DurableAgent.Worker.Activities;
 namespace DurableAgent.Worker.Orchestrators;
 
 /// <summary>
-/// Activity-level durable retry policies (spec §3.5). These are the DTS durable backstop; a single
+/// Activity-level durable retry policies. These are the DTS durable backstop; a single
 /// outbound HTTP call inside an activity is separately wrapped by the standard resilience handler
-/// (§14.4). Keep transport retries short so DTS owns the long-horizon retry.
+///. Keep transport retries short so DTS owns the long-horizon retry.
 /// </summary>
 public static class StdRetry
 {
@@ -32,26 +32,26 @@ public static class StdRetry
 }
 
 /// <summary>
-/// Durable Task activity names (spec §10). Bound to the registration wrapper type names via
+/// Durable Task activity names. Bound to the registration wrapper type names via
 /// <c>nameof</c> so the orchestrator's <c>CallActivityAsync</c> names always match
 /// <c>AddActivity&lt;TWrapper&gt;()</c> registration (which uses the type name).
 /// </summary>
 public static class ActivityNames
 {
-    /// <summary>The only Copilot caller (§10.1).</summary>
+    /// <summary>The only Copilot caller.</summary>
     public const string RunAgentTurn = nameof(RunAgentTurnActivity);
 
-    /// <summary>Approver notification (§10.2).</summary>
+    /// <summary>Approver notification.</summary>
     public const string NotifyApprover = nameof(NotifyApproverActivity);
 
-    /// <summary>Out-of-session approved tool execution (§10.3).</summary>
+    /// <summary>Out-of-session approved tool execution.</summary>
     public const string ExecuteApprovedAction = nameof(ExecuteApprovedActionActivity);
 
-    /// <summary>Idempotent transcript persistence (§10.8).</summary>
+    /// <summary>Idempotent transcript persistence.</summary>
     public const string PersistTranscript = nameof(PersistTranscriptActivity);
 }
 
-/// <summary>Durable Task external event names (spec §5, §8).</summary>
+/// <summary>Durable Task external event names.</summary>
 public static class EventNames
 {
     /// <summary>A user message delivered into the conversation.</summary>

@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DurableAgent.Linking;
 
-/// <summary>Registration + endpoint mapping for the GitHub linking web-flow (spec §5, §7).</summary>
+/// <summary>Registration + endpoint mapping for the GitHub linking web-flow.</summary>
 public static class LinkingEndpoints
 {
     private const string OidClaim = "http://schemas.microsoft.com/identity/claims/objectidentifier";
@@ -26,7 +26,7 @@ public static class LinkingEndpoints
         return services;
     }
 
-    /// <summary>Maps the linking routes (spec §5 / §7.1/§7.2).</summary>
+    /// <summary>Maps the linking routes.</summary>
     /// <param name="app">The endpoint route builder.</param>
     /// <returns>The same route builder for chaining.</returns>
     public static IEndpointRouteBuilder MapLinking(this IEndpointRouteBuilder app)

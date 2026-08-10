@@ -1,7 +1,7 @@
 namespace DurableAgent.Worker.Guards;
 
 /// <summary>
-/// Runaway guards (spec Appendix C / 13b): brakes that stop a conversation or turn from consuming
+/// Runaway guards: brakes that stop a conversation or turn from consuming
 /// unbounded tool calls or turns. Pure predicates so they are trivially testable and deterministic.
 /// </summary>
 public static class RunawayGuard

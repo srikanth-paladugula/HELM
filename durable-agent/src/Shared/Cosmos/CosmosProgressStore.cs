@@ -7,7 +7,7 @@ namespace DurableAgent.Shared.Cosmos;
 
 /// <summary>
 /// <see cref="IProgressStore"/> over the Cosmos <c>progress</c> container via the shared client
-/// (spec §13.2). The document id is <c>{turnId}-{seq}</c>, so appends are idempotent upserts; the
+///. The document id is <c>{turnId}-{seq}</c>, so appends are idempotent upserts; the
 /// container carries a TTL so the activity trail auto-expires.
 /// </summary>
 public sealed class CosmosProgressStore : IProgressStore

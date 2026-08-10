@@ -1,7 +1,7 @@
 namespace DurableAgent.Contracts;
 
 /// <summary>
-/// One inner-loop tool call captured from the SDK's OpenTelemetry spans (spec §4.5, §15.2) and
+/// One inner-loop tool call captured from the SDK's OpenTelemetry spans and
 /// emitted to the observability store ONLY (App Insights + audit Blob). Never persisted to the
 /// durable entity and never re-injected into context (audit/compliance only).
 /// </summary>
@@ -19,7 +19,7 @@ public record ToolInvocation(
     string? AuditBlobUri);
 
 /// <summary>
-/// Per-turn telemetry rollup emitted to App Insights with full correlation (spec §4.5, §15.1).
+/// Per-turn telemetry rollup emitted to App Insights with full correlation.
 /// </summary>
 /// <param name="ConversationId">Conversation / instance id.</param>
 /// <param name="InstanceId">DTS orchestration instance id.</param>
@@ -29,7 +29,7 @@ public record ToolInvocation(
 /// <param name="PromptTokens">Prompt token count from the <c>assistant.usage</c> event.</param>
 /// <param name="CompletionTokens">Completion token count from the <c>assistant.usage</c> event.</param>
 /// <param name="ApiEndpoint">The model API endpoint from the <c>assistant.usage</c> event.</param>
-/// <param name="Compaction">The compaction event if the SDK checkpointed this turn (§4.6).</param>
+/// <param name="Compaction">The compaction event if the SDK checkpointed this turn.</param>
 /// <param name="Tools">The tool invocations observed during the turn.</param>
 public record TurnTelemetry(
     string ConversationId, string InstanceId, string TurnId,

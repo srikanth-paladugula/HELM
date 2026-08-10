@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace DurableAgent.Shared.Cosmos;
 
 /// <summary>
-/// <see cref="IWebhookNonceStore"/> backed by a Cosmos TTL container (spec §F3). Each nonce is a
+/// <see cref="IWebhookNonceStore"/> backed by a Cosmos TTL container. Each nonce is a
 /// document keyed by <c>{source}:{deliveryId}</c> with a Cosmos <c>ttl</c> property so the
 /// platform expires records automatically. PK is <c>/source</c> to keep each source's nonces on
 /// one logical partition.

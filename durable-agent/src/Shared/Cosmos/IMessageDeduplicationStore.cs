@@ -1,7 +1,7 @@
 namespace DurableAgent.Shared.Cosmos;
 
 /// <summary>
-/// Cosmos-backed overflow deduplication store for conversation client message ids (spec §F6).
+/// Cosmos-backed overflow deduplication store for conversation client message ids.
 /// Used as a fallback when the in-entity ring (<c>MaxSeenClientMsgIds = 200</c>) approaches
 /// saturation. Container: <c>message-dedup</c> (PK <c>/conversationId</c>, TTL enabled).
 /// </summary>

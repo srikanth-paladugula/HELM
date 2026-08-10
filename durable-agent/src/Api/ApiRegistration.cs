@@ -20,7 +20,7 @@ using Microsoft.Extensions.Options;
 
 namespace DurableAgent.Api;
 
-/// <summary>Composition root for the Agent API (spec §6, §13).</summary>
+/// <summary>Composition root for the Agent API.</summary>
 public static class ApiRegistration
 {
     /// <summary>

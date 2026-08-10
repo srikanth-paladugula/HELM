@@ -6,15 +6,15 @@ using Microsoft.Extensions.Configuration;
 
 namespace DurableAgent.Linking;
 
-/// <summary>The result of starting a GitHub link (spec §7.1).</summary>
+/// <summary>The result of starting a GitHub link.</summary>
 /// <param name="AuthorizeUrl">The GitHub authorize URL to redirect the user to.</param>
 /// <param name="State">The signed state value.</param>
 public sealed record LinkStart(string AuthorizeUrl, string State);
 
 /// <summary>
-/// Implements the GitHub OAuth web-flow (spec §7.1/§7.2): builds the PKCE authorize URL with a signed
+/// Implements the GitHub OAuth web-flow: builds the PKCE authorize URL with a signed
 /// state, and on callback exchanges the code and persists the per-user tokens to Key Vault. Raw
-/// tokens never leave this service except into Key Vault (§16).
+/// tokens never leave this service except into Key Vault.
 /// </summary>
 public sealed class GitHubOAuthService
 {
@@ -46,7 +46,7 @@ public sealed class GitHubOAuthService
         _time = time;
     }
 
-    /// <summary>Begins the link flow for a user (spec §7.1).</summary>
+    /// <summary>Begins the link flow for a user.</summary>
     /// <param name="oid">The Entra object id.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The authorize URL and signed state.</returns>
@@ -70,7 +70,7 @@ public sealed class GitHubOAuthService
         return new LinkStart(url, state);
     }
 
-    /// <summary>Completes the link flow on callback (spec §7.2). Returns the linked user's oid.</summary>
+    /// <summary>Completes the link flow on callback. Returns the linked user's oid.</summary>
     /// <param name="code">The authorization code.</param>
     /// <param name="state">The signed state value.</param>
     /// <param name="ct">Cancellation token.</param>

@@ -2,7 +2,7 @@ namespace DurableAgent.Contracts;
 
 /// <summary>
 /// The well-known <see cref="ProgressEvent.Kind"/> values for an intra-turn progress event.
-/// Progress is a best-effort, non-durable UX signal distinct from the durable transcript (§13.2, §15.4):
+/// Progress is a best-effort, non-durable UX signal distinct from the durable transcript:
 /// it carries reasoning/plan/tool/milestone metadata only — never tool-response bodies or secrets.
 /// </summary>
 public static class ProgressKinds
@@ -24,7 +24,7 @@ public static class ProgressKinds
 /// One intra-turn progress event surfaced to the UI as a live "background processing" feed and a
 /// persisted, collapsible activity log under the turn's message. Stored in the Cosmos
 /// <c>progress</c> container (PK <c>/conversationId</c>, container TTL) and relayed to the client by
-/// the API. This is metadata only: tool bodies and secrets are never recorded here (§15.4, §16).
+/// the API. This is metadata only: tool bodies and secrets are never recorded here.
 /// </summary>
 public record ProgressEvent
 {

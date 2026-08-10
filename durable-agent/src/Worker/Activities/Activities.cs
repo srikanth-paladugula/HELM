@@ -7,7 +7,7 @@ using DurableAgent.Worker.Entities;
 
 namespace DurableAgent.Worker.Activities;
 
-/// <summary>Wraps <c>IPayloadStore.Pack</c> for large mid-turn content (spec §10.4).</summary>
+/// <summary>Wraps <c>IPayloadStore.Pack</c> for large mid-turn content.</summary>
 public sealed class PersistArtifact
 {
     private readonly IPayloadStore _payloads;
@@ -25,7 +25,7 @@ public sealed class PersistArtifact
         _payloads.PackAsync(content, contentType, ct);
 }
 
-/// <summary>Thin activity over the token broker refresh (spec §10.5); idempotent via the token lease.</summary>
+/// <summary>Thin activity over the token broker refresh; idempotent via the token lease.</summary>
 public sealed class RefreshGitHubToken
 {
     private readonly IGitHubTokenRefresher _refresher;
@@ -41,7 +41,7 @@ public sealed class RefreshGitHubToken
     public Task<string> ExecuteAsync(string oid, CancellationToken ct) => _refresher.RefreshAsync(oid, ct);
 }
 
-/// <summary>Sends per-turn telemetry to the observability store (spec §10.6).</summary>
+/// <summary>Sends per-turn telemetry to the observability store.</summary>
 public sealed class EmitTelemetry
 {
     private readonly ITelemetryEmitter _emitter;
@@ -57,7 +57,7 @@ public sealed class EmitTelemetry
     public Task ExecuteAsync(TurnTelemetry telemetry, CancellationToken ct) => _emitter.EmitAsync(telemetry, ct);
 }
 
-/// <summary>Executes an approved, high-impact tool out-of-session (spec §10.3); idempotent (C2).</summary>
+/// <summary>Executes an approved, high-impact tool out-of-session; idempotent.</summary>
 public sealed class ExecuteApprovedAction
 {
     private readonly IIdempotencyGate _idempotency;
@@ -67,7 +67,7 @@ public sealed class ExecuteApprovedAction
     /// <summary>Initializes the activity.</summary>
     /// <param name="idempotency">The idempotency gate.</param>
     /// <param name="tools">The out-of-session tool invoker.</param>
-    /// <param name="validator">Per-tool argument schema validator (§F2).</param>
+    /// <param name="validator">Per-tool argument schema validator.</param>
     public ExecuteApprovedAction(IIdempotencyGate idempotency, IToolInvoker tools, IToolSchemaValidator validator)
     {
         _idempotency = idempotency;
@@ -83,7 +83,7 @@ public sealed class ExecuteApprovedAction
     {
         ArgumentNullException.ThrowIfNull(args);
 
-        // Schema re-validation (§F2): validate captured args at execution time, independent of
+        // Schema re-validation: validate captured args at execution time, independent of
         // model-reported directives. Prevents prompt-injection-crafted args from executing.
         var validationError = _validator.Validate(args.ToolName, args.Args);
         if (validationError is not null)
@@ -104,13 +104,13 @@ public sealed class ExecuteApprovedAction
     }
 }
 
-/// <summary>Arguments for <see cref="ExecuteApprovedAction"/> (spec §10.3).</summary>
+/// <summary>Arguments for <see cref="ExecuteApprovedAction"/>.</summary>
 /// <param name="ToolName">The captured tool name.</param>
 /// <param name="Args">The captured tool arguments.</param>
 /// <param name="IdempotencyKey">The replay-stable idempotency key.</param>
 public sealed record ExecuteApprovedArgs(string ToolName, object Args, string IdempotencyKey);
 
-/// <summary>Sends an approver notification (spec §10.2); at-least-once, safe to retry.</summary>
+/// <summary>Sends an approver notification; at-least-once, safe to retry.</summary>
 public sealed class NotifyApprover
 {
     private readonly IApprovalTokenIssuer _tokens;
@@ -137,12 +137,12 @@ public sealed class NotifyApprover
     }
 }
 
-/// <summary>Arguments for <see cref="NotifyApprover"/> (spec §10.2).</summary>
+/// <summary>Arguments for <see cref="NotifyApprover"/>.</summary>
 /// <param name="ConversationId">The conversation id.</param>
 /// <param name="Request">The approval request.</param>
 public sealed record NotifyArgs(string ConversationId, ApprovalRequest Request);
 
-/// <summary>Arguments for <see cref="PersistTranscript"/> (spec §10.8).</summary>
+/// <summary>Arguments for <see cref="PersistTranscript"/>.</summary>
 /// <param name="ConversationId">The conversation id.</param>
 /// <param name="OwnerOid">The owner object id.</param>
 /// <param name="TurnId">The turn id.</param>
@@ -154,7 +154,7 @@ public sealed record TranscriptArgs(
 
 /// <summary>
 /// Idempotently persists the turn's user + assistant messages to the Cosmos conversation store and
-/// updates the conversation metadata (spec §10.8). Tool bodies are never written here (§15.4).
+/// updates the conversation metadata. Tool bodies are never written here.
 /// </summary>
 public sealed class PersistTranscript
 {

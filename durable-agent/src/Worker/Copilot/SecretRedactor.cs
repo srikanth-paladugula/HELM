@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace DurableAgent.Worker.Copilot;
 
 /// <summary>
-/// The <c>onPostToolUse</c> redaction core (spec §11.11, §15.4): strips common secret patterns from
+/// The <c>onPostToolUse</c> redaction core: strips common secret patterns from
 /// tool results before they reach context or the audit Blob. Never logs the original value.
 /// </summary>
 public static partial class SecretRedactor

@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 namespace DurableAgent.Shared.Payloads;
 
 /// <summary>
-/// <see cref="IPayloadStore"/> backed by Azure Blob Storage via Managed Identity (spec §14.3). Blobs
+/// <see cref="IPayloadStore"/> backed by Azure Blob Storage via Managed Identity. Blobs
 /// are named by content sha256 for integrity and dedupe; content at or under
 /// <c>Payload:InlineMaxBytes</c> stays inline.
 /// </summary>

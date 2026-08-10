@@ -3,10 +3,10 @@ using DurableAgent.Contracts;
 namespace DurableAgent.Shared.Cosmos;
 
 /// <summary>
-/// The intra-turn progress/activity store (spec §13.2). Backed by the Cosmos <c>progress</c>
+/// The intra-turn progress/activity store. Backed by the Cosmos <c>progress</c>
 /// container (PK <c>/conversationId</c>, container TTL). Appends are idempotent upserts keyed by
 /// <see cref="ProgressEvent.Id"/>. Reads tail by <see cref="ProgressEvent.Seq"/> so the API can relay
-/// only-new events to the client. Metadata only — never tool bodies or secrets (§15.4, §16).
+/// only-new events to the client. Metadata only — never tool bodies or secrets.
 /// </summary>
 public interface IProgressStore
 {
@@ -23,7 +23,7 @@ public interface IProgressStore
     /// <returns>The ordered progress events.</returns>
     public Task<IReadOnlyList<ProgressEvent>> ListAsync(string conversationId, long afterSeq, CancellationToken ct);
 
-    /// <summary>Deletes all progress for a conversation (GDPR purge, §F).</summary>
+    /// <summary>Deletes all progress for a conversation (GDPR purge).</summary>
     /// <param name="conversationId">The conversation id.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A task that completes when the delete is done.</returns>

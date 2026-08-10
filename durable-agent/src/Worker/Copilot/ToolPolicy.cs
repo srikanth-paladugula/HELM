@@ -1,6 +1,6 @@
 namespace DurableAgent.Worker.Copilot;
 
-/// <summary>The decision returned by the <c>onPreToolUse</c> hook (spec §11.11).</summary>
+/// <summary>The decision returned by the <c>onPreToolUse</c> hook.</summary>
 public enum ToolAccess
 {
     /// <summary>Allow the tool to run in-session.</summary>
@@ -13,12 +13,12 @@ public enum ToolAccess
     Ask,
 }
 
-/// <summary>The exact tool call captured for a durable approval (spec §8.4, §11.11.1).</summary>
+/// <summary>The exact tool call captured for a durable approval.</summary>
 /// <param name="ToolName">The tool the model wanted to invoke.</param>
 /// <param name="Args">The exact captured tool arguments.</param>
 public sealed record CapturedToolCall(string ToolName, object? Args);
 
-/// <summary>The outcome of evaluating a tool call against policy (spec §11.11).</summary>
+/// <summary>The outcome of evaluating a tool call against policy.</summary>
 /// <param name="Permission">Allow/Deny/Ask.</param>
 /// <param name="RequiresDurableApproval">Whether the denial routes to the durable approval gate.</param>
 /// <param name="Captured">The captured tool call when routing to durable approval.</param>
@@ -27,9 +27,9 @@ public sealed record PreToolUseDecision(
     ToolAccess Permission, bool RequiresDurableApproval, CapturedToolCall? Captured, string? Reason);
 
 /// <summary>
-/// The <c>onPreToolUse</c> enforcement core (spec §11.11): a hard allow-list gate plus a deny of
+/// The <c>onPreToolUse</c> enforcement core: a hard allow-list gate plus a deny of
 /// high-impact mutating tools, capturing the exact call so the orchestrator can run the durable
-/// approval gate (§8.4) and execute it via <c>IToolInvoker</c> after approval (§11.11.1). Pure logic
+/// approval gate and execute it via <c>IToolInvoker</c> after approval. Pure logic
 /// so it is unit-testable without the SDK.
 /// </summary>
 public sealed class ToolPolicy
@@ -42,7 +42,7 @@ public sealed class ToolPolicy
     /// <summary>Initializes the policy.</summary>
     /// <param name="allowedTools">Least-privilege allow-list (null = allow all).</param>
     /// <param name="highImpactTools">Tools that require durable approval before executing.</param>
-    /// <param name="maxToolCallsPerTurn">Per-turn tool-call budget (Appendix C / 13b; default unbounded).</param>
+    /// <param name="maxToolCallsPerTurn">Per-turn tool-call budget (; default unbounded).</param>
     public ToolPolicy(IReadOnlyList<string>? allowedTools, IReadOnlyCollection<string> highImpactTools, int maxToolCallsPerTurn = int.MaxValue)
     {
         _allowed = allowedTools is null

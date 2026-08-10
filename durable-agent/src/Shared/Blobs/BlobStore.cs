@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 namespace DurableAgent.Shared.Blobs;
 
 /// <summary>
-/// <see cref="IBlobStore"/> backed by Azure Blob Storage via Managed Identity (spec §14.6). Read SAS
+/// <see cref="IBlobStore"/> backed by Azure Blob Storage via Managed Identity. Read SAS
 /// URIs are minted with a user-delegation key so no account key is ever needed.
 /// </summary>
 public sealed class BlobStore : IBlobStore

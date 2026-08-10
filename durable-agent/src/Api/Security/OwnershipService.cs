@@ -4,7 +4,7 @@ using DurableAgent.Shared.Cosmos;
 namespace DurableAgent.Api.Security;
 
 /// <summary>
-/// Ownership checks for conversation-scoped routes (spec §6.2). A conversation is owned when a
+/// Ownership checks for conversation-scoped routes. A conversation is owned when a
 /// summary exists in the owner's Cosmos partition; otherwise the caller gets <c>403</c>.
 /// </summary>
 public sealed class OwnershipService

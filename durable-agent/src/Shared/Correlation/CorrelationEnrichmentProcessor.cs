@@ -5,7 +5,7 @@ namespace DurableAgent.Shared.Correlation;
 
 /// <summary>
 /// An OpenTelemetry span processor that stamps the mandatory correlation dimensions
-/// (spec §3.4, §15.1) onto every activity from the ambient <see cref="CorrelationContext"/>. This is
+/// onto every activity from the ambient <see cref="CorrelationContext"/>. This is
 /// the host-neutral replacement for the classic <c>ITelemetryInitializer</c> and works in both the
 /// API and worker hosts.
 /// </summary>

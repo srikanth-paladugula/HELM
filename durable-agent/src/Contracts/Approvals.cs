@@ -1,8 +1,8 @@
 namespace DurableAgent.Contracts;
 
 /// <summary>
-/// A captured high-impact tool call awaiting a human decision (spec §4.3). <c>ToolName</c> and
-/// <c>Args</c> are captured from the SDK <c>permission.requested</c> event (§8.4) so the orchestrator
+/// A captured high-impact tool call awaiting a human decision. <c>ToolName</c> and
+/// <c>Args</c> are captured from the SDK <c>permission.requested</c> event so the orchestrator
 /// can replay the exact call via <c>IToolInvoker</c> after approval.
 /// </summary>
 /// <param name="ApprovalId">Replay-stable approval id (<c>appr-{guid:N}</c>, via <c>ctx.NewGuid()</c>).</param>
@@ -16,7 +16,7 @@ public record ApprovalRequest(
     string ApprovalId, string ToolName, object Args, string Summary,
     string ApproverOid, DateTimeOffset RequestedAt, TimeSpan Sla);
 
-/// <summary>An approver's decision on an <see cref="ApprovalRequest"/> (spec §4.3).</summary>
+/// <summary>An approver's decision on an <see cref="ApprovalRequest"/>.</summary>
 /// <param name="Approved">True to approve, false to reject.</param>
 /// <param name="By">Identity (oid) of the deciding approver.</param>
 /// <param name="Comment">Optional free-text comment.</param>

@@ -20,7 +20,7 @@ internal interface IAcpTurnRunner
 /// <summary>
 /// An ACP-backed <see cref="ICopilotSession"/>. Wraps one Copilot CLI conversation reached over the
 /// shared ACP connection. <see cref="SendAndWaitAsync"/> issues <c>session/prompt</c> and aggregates
-/// the streamed <c>agent_message_chunk</c> text (spec §11.3/§11.6).
+/// the streamed <c>agent_message_chunk</c> text.
 /// </summary>
 internal sealed class AcpCopilotSession : ICopilotSession
 {

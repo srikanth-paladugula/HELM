@@ -3,9 +3,9 @@ using System.Threading;
 namespace DurableAgent.Shared.Secrets;
 
 /// <summary>
-/// Reads non-user secrets directly from Key Vault with an in-memory cache (spec §14.5). Per-<c>oid</c>
-/// GitHub tokens are owned by <c>ITokenBroker</c> (§7.3), which layers on top of this. Secret names
-/// come from <c>SecretNames</c> (§3.7); values are never logged.
+/// Reads non-user secrets directly from Key Vault with an in-memory cache. Per-<c>oid</c>
+/// GitHub tokens are owned by <c>ITokenBroker</c>, which layers on top of this. Secret names
+/// come from <c>SecretNames</c>; values are never logged.
 /// </summary>
 public interface ISecretProvider
 {

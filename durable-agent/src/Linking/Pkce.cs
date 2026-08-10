@@ -5,12 +5,12 @@ using System.Text;
 
 namespace DurableAgent.Linking;
 
-/// <summary>A PKCE code verifier and its S256 challenge (spec §7.1).</summary>
+/// <summary>A PKCE code verifier and its S256 challenge.</summary>
 /// <param name="Verifier">The code verifier (kept server-side, keyed by <c>state</c>).</param>
 /// <param name="Challenge">The S256 code challenge (sent to GitHub).</param>
 public sealed record PkcePair(string Verifier, string Challenge);
 
-/// <summary>Generates PKCE verifier/challenge pairs (spec §7.1).</summary>
+/// <summary>Generates PKCE verifier/challenge pairs.</summary>
 public static class PkceGenerator
 {
     /// <summary>Creates a fresh PKCE pair using S256.</summary>
@@ -24,7 +24,7 @@ public static class PkceGenerator
 }
 
 /// <summary>
-/// Server-side store for PKCE verifiers keyed by <c>state</c> (spec §7.1). The in-memory default is
+/// Server-side store for PKCE verifiers keyed by <c>state</c>. The in-memory default is
 /// per-replica; use a distributed cache when the API scales out.
 /// </summary>
 public interface IPkceStore

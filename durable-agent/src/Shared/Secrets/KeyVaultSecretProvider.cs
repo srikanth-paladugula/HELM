@@ -9,7 +9,7 @@ namespace DurableAgent.Shared.Secrets;
 
 /// <summary>
 /// <see cref="ISecretProvider"/> backed by a Key Vault <see cref="SecretClient"/> and the shared
-/// credential (spec §14.5). Reads secrets directly (no Key Vault references in App Configuration) and
+/// credential. Reads secrets directly (no Key Vault references in App Configuration) and
 /// caches each value in memory with a standard eviction TTL (<c>Secrets:CacheTtlSeconds</c>). Never
 /// logs secret values.
 /// </summary>

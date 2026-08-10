@@ -3,9 +3,9 @@ using DurableAgent.Contracts;
 namespace DurableAgent.Shared.Cosmos;
 
 /// <summary>
-/// The conversation list/metadata + ownership store (spec §14.7). Backed by the Cosmos
+/// The conversation list/metadata + ownership store. Backed by the Cosmos
 /// <c>conversations</c> container (PK <c>/ownerOid</c>); "list my conversations" is a single-partition
-/// query. Subsumes the former <c>IConversationDirectory</c> ownership lookups (§6.2).
+/// query. Subsumes the former <c>IConversationDirectory</c> ownership lookups.
 /// </summary>
 public interface IConversationStore
 {
@@ -39,7 +39,7 @@ public interface IConversationStore
 
     /// <summary>
     /// Looks up a conversation by id without requiring the owner partition key. Used only by the
-    /// webhook ingress path (§F8) to verify that the inbound source is in
+    /// webhook ingress path to verify that the inbound source is in
     /// <see cref="ConversationSummary.AllowedWebhookSources"/>. Not an ownership check.
     /// </summary>
     /// <param name="conversationId">The conversation id.</param>
@@ -49,8 +49,8 @@ public interface IConversationStore
 }
 
 /// <summary>
-/// The transcript store (spec §14.7). Backed by the Cosmos <c>messages</c> container
-/// (PK <c>/conversationId</c>); appends are idempotent upserts keyed by <c>{turnId}-{role}</c> (C2).
+/// The transcript store. Backed by the Cosmos <c>messages</c> container
+/// (PK <c>/conversationId</c>); appends are idempotent upserts keyed by <c>{turnId}-{role}</c>.
 /// </summary>
 public interface ITranscriptStore
 {

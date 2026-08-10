@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 namespace DurableAgent.Shared.Concurrency;
 
 /// <summary>
-/// A per-<c>oid</c> in-flight concurrency cap (spec Appendix C / 13a). Bounds how many turns a single
+/// A per-<c>oid</c> in-flight concurrency cap. Bounds how many turns a single
 /// user can run at once; excess acquisitions are rejected (surfaced as a 429/too-many). Complements
 /// the model/Copilot rate-limit backoff handled in <c>RunAgentTurn</c>.
 /// </summary>

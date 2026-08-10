@@ -1,7 +1,7 @@
 namespace DurableAgent.Contracts;
 
 /// <summary>
-/// The RFC 7807 <c>application/problem+json</c> error shape returned by the API (spec §3.3).
+/// The RFC 7807 <c>application/problem+json</c> error shape returned by the API.
 /// Internal failures map to <see cref="TraceId"/> only — never stack traces to clients.
 /// </summary>
 /// <param name="Type">A URI reference identifying the problem type (<c>https://errors.agent/&lt;slug&gt;</c>).</param>

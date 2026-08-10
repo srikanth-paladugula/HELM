@@ -3,9 +3,9 @@ using DurableAgent.Contracts;
 namespace DurableAgent.Worker.Copilot;
 
 /// <summary>
-/// A neutral inner-loop tool-call event projected from the SDK's telemetry/hook stream (spec §11.4).
+/// A neutral inner-loop tool-call event projected from the SDK's telemetry/hook stream.
 /// The concrete adapter maps SDK events to this shape; the mapper below turns it into a durable-safe,
-/// audit-only <see cref="ToolInvocation"/> (§4.5, §15.4).
+/// audit-only <see cref="ToolInvocation"/>.
 /// </summary>
 /// <param name="ToolCallId">The SDK tool-call id.</param>
 /// <param name="ToolName">The invoked tool name.</param>
@@ -20,8 +20,8 @@ public sealed record ToolCallEvent(
     string? IdempotencyKey, int DurationMs, bool Success, string? AuditBlobUri);
 
 /// <summary>
-/// Maps SDK tool-call events to <see cref="ToolInvocation"/> telemetry (spec §11.4). Metadata only —
-/// bodies live in the audit Blob and are never placed in the durable entity or re-injected (§15.4).
+/// Maps SDK tool-call events to <see cref="ToolInvocation"/> telemetry. Metadata only —
+/// bodies live in the audit Blob and are never placed in the durable entity or re-injected.
 /// </summary>
 public static class CopilotTelemetryMapper
 {

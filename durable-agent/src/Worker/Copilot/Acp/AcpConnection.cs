@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace DurableAgent.Worker.Copilot.Acp;
 
-/// <summary>An ACP JSON-RPC error returned by the agent (spec: ACP over NDJSON stdio).</summary>
+/// <summary>An ACP JSON-RPC error returned by the agent (ACP over NDJSON stdio).</summary>
 public sealed class AcpRpcException : Exception
 {
     /// <summary>The JSON-RPC error code.</summary>

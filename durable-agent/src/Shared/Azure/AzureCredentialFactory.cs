@@ -7,7 +7,7 @@ namespace DurableAgent.Shared.Azure;
 
 /// <summary>
 /// Provides the single shared <see cref="TokenCredential"/> every Azure SDK client and the App
-/// Configuration provider use (spec §3.6). In production it pins a User-Assigned Managed Identity by
+/// Configuration provider use. In production it pins a User-Assigned Managed Identity by
 /// <c>clientId</c> (deterministic when multiple identities are attached); locally it chains
 /// <see cref="DefaultAzureCredential"/>. Selection is by <c>ASPNETCORE_ENVIRONMENT</c>.
 /// </summary>

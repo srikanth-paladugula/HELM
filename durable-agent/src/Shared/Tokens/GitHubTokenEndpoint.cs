@@ -6,7 +6,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace DurableAgent.Shared.Tokens;
 
-/// <summary>A GitHub OAuth token endpoint response (spec §7.2).</summary>
+/// <summary>A GitHub OAuth token endpoint response.</summary>
 /// <param name="AccessToken">The access token.</param>
 /// <param name="RefreshToken">The refresh token, if issued.</param>
 /// <param name="ExpiresIn">Access-token lifetime in seconds.</param>
@@ -14,7 +14,7 @@ namespace DurableAgent.Shared.Tokens;
 public sealed record GitHubTokenResponse(string? AccessToken, string? RefreshToken, int ExpiresIn, string? Error);
 
 /// <summary>
-/// Talks to the GitHub OAuth token endpoint (spec §7.2/§7.3). Lives in <c>Shared</c> because both the
+/// Talks to the GitHub OAuth token endpoint. Lives in <c>Shared</c> because both the
 /// linking web-flow (Api) and the token refresh (Worker) use it. Abstracted for testability.
 /// </summary>
 public interface IGitHubTokenEndpoint
@@ -34,8 +34,8 @@ public interface IGitHubTokenEndpoint
 }
 
 /// <summary>
-/// <see cref="IGitHubTokenEndpoint"/> over a typed, resilient <see cref="HttpClient"/> (spec §14.4).
-/// The client id is non-secret config; the client secret is read from Key Vault (§7.2).
+/// <see cref="IGitHubTokenEndpoint"/> over a typed, resilient <see cref="HttpClient"/>.
+/// The client id is non-secret config; the client secret is read from Key Vault.
 /// </summary>
 public sealed class HttpGitHubTokenEndpoint : IGitHubTokenEndpoint
 {

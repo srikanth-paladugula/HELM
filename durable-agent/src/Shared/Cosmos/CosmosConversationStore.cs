@@ -7,7 +7,7 @@ namespace DurableAgent.Shared.Cosmos;
 
 /// <summary>
 /// <see cref="IConversationStore"/> over the Cosmos <c>conversations</c> container via Managed
-/// Identity (spec §14.7). The Cosmos document id is the conversation id; the partition key is
+/// Identity. The Cosmos document id is the conversation id; the partition key is
 /// <c>ownerOid</c>.
 /// </summary>
 public sealed class CosmosConversationStore : IConversationStore
@@ -91,7 +91,7 @@ public sealed class CosmosConversationStore : IConversationStore
     /// <inheritdoc />
     public async Task<ConversationSummary?> GetByIdAsync(string conversationId, CancellationToken ct)
     {
-        // Cross-partition query — used only by the webhook ingress path (§F8).
+        // Cross-partition query — used only by the webhook ingress path.
         var query = new QueryDefinition("SELECT * FROM c WHERE c.conversationId = @id")
             .WithParameter("@id", conversationId);
         using FeedIterator<ConversationDoc> it = _container.GetItemQueryIterator<ConversationDoc>(
@@ -117,7 +117,7 @@ public sealed class CosmosConversationStore : IConversationStore
     /// <param name="CreatedAt">Creation timestamp.</param>
     /// <param name="LastActivityAt">Last-activity timestamp.</param>
     /// <param name="TurnCount">Turn count.</param>
-    /// <param name="AllowedWebhookSources">Authorised webhook source keys (§F8).</param>
+    /// <param name="AllowedWebhookSources">Authorised webhook source keys.</param>
     internal sealed record ConversationDoc(
         string Id, string ConversationId, string OwnerOid, string? Title,
         string Status, DateTimeOffset CreatedAt, DateTimeOffset LastActivityAt, int TurnCount,

@@ -2,7 +2,7 @@ namespace DurableAgent.Contracts;
 
 /// <summary>
 /// A conversation's list/metadata record in the Cosmos <c>conversations</c> container
-/// (spec §4.9, §14.7). Partitioned by <c>OwnerOid</c>.
+///. Partitioned by <c>OwnerOid</c>.
 /// </summary>
 /// <param name="ConversationId">The conversation id.</param>
 /// <param name="OwnerOid">Entra object id of the owner (partition key).</param>
@@ -12,7 +12,7 @@ namespace DurableAgent.Contracts;
 /// <param name="LastActivityAt">When the conversation last had activity.</param>
 /// <param name="TurnCount">Number of turns so far.</param>
 /// <param name="AllowedWebhookSources">
-/// Webhook source keys authorised to wake this conversation (§F8). When empty all sources are
+/// Webhook source keys authorised to wake this conversation. When empty all sources are
 /// blocked from raising events. Set at conversation start for known external integrations.
 /// </param>
 public record ConversationSummary(
@@ -21,8 +21,8 @@ public record ConversationSummary(
     IReadOnlyList<string>? AllowedWebhookSources = null);
 
 /// <summary>
-/// One transcript message in the Cosmos <c>messages</c> container (spec §4.9, §14.7). Partitioned by
-/// <c>ConversationId</c>; <c>Id = "{turnId}-{role}"</c> makes appends an idempotent upsert (C2).
+/// One transcript message in the Cosmos <c>messages</c> container. Partitioned by
+/// <c>ConversationId</c>; <c>Id = "{turnId}-{role}"</c> makes appends an idempotent upsert.
 /// </summary>
 /// <param name="Id">Stable document id (<c>{turnId}-{role}</c>).</param>
 /// <param name="ConversationId">The conversation id (partition key).</param>
@@ -34,7 +34,7 @@ public record MessageRecord(
     string Id, string ConversationId, int Index, string Role,
     PayloadRef Body, DateTimeOffset At);
 
-/// <summary>A single page of results with an opaque continuation cursor (spec §4.9).</summary>
+/// <summary>A single page of results with an opaque continuation cursor.</summary>
 /// <typeparam name="T">The item type.</typeparam>
 /// <param name="Items">The items in this page.</param>
 /// <param name="Cursor">An opaque continuation token, or null when there are no more pages.</param>

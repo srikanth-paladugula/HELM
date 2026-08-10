@@ -9,7 +9,7 @@ namespace DurableAgent.Shared.Blobs;
 /// local dev / emulator endpoint (Azurite). The Azure SDK rejects a <see cref="TokenCredential"/> over
 /// the emulator's plain-HTTP endpoint (<c>Cannot use TokenCredential without HTTPS</c>), so
 /// <see cref="BlobOptions.ConnectionString"/> is preferred when set. Production uses Managed Identity
-/// against the HTTPS account endpoint (spec §14.3/§14.6).
+/// against the HTTPS account endpoint.
 /// </summary>
 internal static class BlobServiceClientFactory
 {

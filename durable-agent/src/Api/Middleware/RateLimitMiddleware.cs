@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 namespace DurableAgent.Api.Middleware;
 
 /// <summary>
-/// Sliding-window rate limiter applied to every authenticated API call (spec §F1). One per-<c>oid</c>
+/// Sliding-window rate limiter applied to every authenticated API call. One per-<c>oid</c>
 /// limiter is created lazily and stored in <see cref="IMemoryCache"/> with a sliding expiry of
 /// <c>2 × WindowSeconds</c> so idle-user entries are automatically evicted and their limiters
 /// disposed — preventing the unbounded memory growth of a long-lived dictionary. The limits are

@@ -1,7 +1,7 @@
 namespace DurableAgent.Shared.Secrets;
 
 /// <summary>
-/// Writes secrets to Key Vault (spec §7.2). Separate from <see cref="ISecretProvider"/> (read-only)
+/// Writes secrets to Key Vault. Separate from <see cref="ISecretProvider"/> (read-only)
 /// so read paths never carry write permissions. Used by the linking flow to persist per-user GitHub
 /// tokens. Never logs values.
 /// </summary>

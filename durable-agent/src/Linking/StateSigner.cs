@@ -6,15 +6,15 @@ using DurableAgent.Shared.Security;
 
 namespace DurableAgent.Linking;
 
-/// <summary>The signed OAuth <c>state</c> payload (spec §7.1).</summary>
+/// <summary>The signed OAuth <c>state</c> payload.</summary>
 /// <param name="Oid">The Entra object id starting the link.</param>
 /// <param name="Nonce">A random nonce.</param>
 /// <param name="Exp">Expiry (unix seconds); the flow must complete within ~10 minutes.</param>
 public sealed record StatePayload(string Oid, string Nonce, long Exp);
 
 /// <summary>
-/// Signs and verifies the OAuth <c>state</c> value (spec §7.1) with an HMAC key from Key Vault. The
-/// state binds the flow to an <c>oid</c> and a short expiry, and is verified on callback (§7.2).
+/// Signs and verifies the OAuth <c>state</c> value with an HMAC key from Key Vault. The
+/// state binds the flow to an <c>oid</c> and a short expiry, and is verified on callback.
 /// </summary>
 public sealed class StateSigner
 {

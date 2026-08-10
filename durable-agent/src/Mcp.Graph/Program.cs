@@ -1,4 +1,4 @@
-﻿// DurableAgent.Mcp.Graph — reference MCP server (spec §12).
+// DurableAgent.Mcp.Graph — reference MCP server.
 // Read-only Microsoft Graph tools by default; write tools are mutating and accept an idempotency key.
 // Attached to the Copilot CLI over stdio; enforcement is the onPreToolUse hook + tools allow-list.
 

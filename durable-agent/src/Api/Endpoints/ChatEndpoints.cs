@@ -11,7 +11,7 @@ using Microsoft.Extensions.Options;
 
 namespace DurableAgent.Api.Endpoints;
 
-/// <summary>Chat delivery, steering, and cancellation routes (spec §5, §6.3, §11.12).</summary>
+/// <summary>Chat delivery, steering, and cancellation routes.</summary>
 public static class ChatEndpoints
 {
     private static readonly string OrchestratorName = "AgentOrchestrator_" + OrchestratorVersions.Current;
@@ -31,7 +31,7 @@ public static class ChatEndpoints
                 return Results.Unauthorized();
             }
 
-            // Input size guard (§F1): reject messages that exceed the configured maximum before
+            // Input size guard: reject messages that exceed the configured maximum before
             // they reach the worker or payload store.
             var maxBytes = rateLimits.CurrentValue.MaxMessageSizeBytes;
             if (System.Text.Encoding.UTF8.GetByteCount(body.Message) > maxBytes)
@@ -48,7 +48,7 @@ public static class ChatEndpoints
                 return ConversationEndpoints.Forbidden(body.ConversationId);
             }
 
-            // Resume (C7): a TTL-terminal instance transparently restarts under the same handle (§5).
+            // Resume: a TTL-terminal instance transparently restarts under the same handle.
             var meta = await dts.GetInstanceAsync(body.ConversationId, ct);
             if (meta is null || IsTerminal(meta.RuntimeStatus))
             {
@@ -76,7 +76,7 @@ public static class ChatEndpoints
                 return ConversationEndpoints.Forbidden(id);
             }
 
-            // Steering reaches the in-flight activity via the control side-channel, not DTS (§11.12).
+            // Steering reaches the in-flight activity via the control side-channel, not DTS.
             await pubsub.PublishToGroupAsync($"ctrl:{id}", $$"""{"type":"steer","message":{{System.Text.Json.JsonSerializer.Serialize(body.Message)}}}""", ct);
             return Results.Accepted($"/api/conversations/{id}", new OpResult(true, null, null));
         }).RequireAuthorization();

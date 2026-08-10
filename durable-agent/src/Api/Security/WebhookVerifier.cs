@@ -8,7 +8,7 @@ using Microsoft.Extensions.Configuration;
 namespace DurableAgent.Api.Security;
 
 /// <summary>
-/// Verifies inbound webhook authenticity (spec §6.5): an HMAC-SHA256 signature over
+/// Verifies inbound webhook authenticity: an HMAC-SHA256 signature over
 /// <c>{timestamp}.{body}</c> using the per-source signing secret (<c>webhook-sign-{source}</c>), plus a
 /// timestamp replay window (<c>Webhook:SignatureToleranceSeconds</c>). No Entra auth is involved.
 /// </summary>

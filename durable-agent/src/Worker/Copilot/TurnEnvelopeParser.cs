@@ -3,13 +3,13 @@ using DurableAgent.Contracts;
 
 namespace DurableAgent.Worker.Copilot;
 
-/// <summary>The result of parsing a turn envelope (spec §11.6).</summary>
+/// <summary>The result of parsing a turn envelope.</summary>
 /// <param name="Envelope">The parsed (or fallback) envelope.</param>
 /// <param name="ParsedOk">Whether the structured output parsed and validated; false triggers the fallback.</param>
 public sealed record EnvelopeParseResult(TurnEnvelope Envelope, bool ParsedOk);
 
 /// <summary>
-/// Parses the structured-output turn envelope (spec §11.6). On absent/malformed/invalid output it
+/// Parses the structured-output turn envelope. On absent/malformed/invalid output it
 /// falls back to treating the whole response as the assistant reply, so a parse failure never drops
 /// the conversation. Pure logic — unit-testable.
 /// </summary>
@@ -86,8 +86,8 @@ public static class TurnEnvelopeParser
             ? sla.GetInt32()
             : 72;
 
-        // ApprovalId + RequestedAt are assigned by the orchestrator (replay-stable, §8.4); Args are
-        // replaced by the exact hook-captured tool arguments (§11.11.1).
+        // ApprovalId + RequestedAt are assigned by the orchestrator (replay-stable); Args are
+        // replaced by the exact hook-captured tool arguments.
         return new ApprovalRequest(
             ApprovalId: string.Empty, ToolName: action, Args: summary, Summary: summary,
             ApproverOid: approverOid, RequestedAt: default, Sla: TimeSpan.FromHours(slaHours));

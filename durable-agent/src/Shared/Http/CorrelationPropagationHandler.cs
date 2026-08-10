@@ -3,8 +3,8 @@ using DurableAgent.Shared.Correlation;
 namespace DurableAgent.Shared.Http;
 
 /// <summary>
-/// A <see cref="DelegatingHandler"/> that joins outbound calls to the unified trace (spec §14.4,
-/// §15.5). It stamps the mandatory correlation ids as headers and forwards the replay-stable
+/// A <see cref="DelegatingHandler"/> that joins outbound calls to the unified trace.
+/// It stamps the mandatory correlation ids as headers and forwards the replay-stable
 /// idempotency key (when present) as <c>Idempotency-Key</c>. W3C <c>traceparent</c> is propagated
 /// automatically by the runtime from <see cref="System.Diagnostics.Activity.Current"/>.
 /// </summary>

@@ -1,8 +1,8 @@
 namespace DurableAgent.Shared.Blobs;
 
 /// <summary>
-/// Path-addressed business-artifact I/O (spec §14.6), distinct from the sha256-addressed
-/// <c>IPayloadStore</c> (§14.3). Stores input documents a turn reads and deliverables a turn produces,
+/// Path-addressed business-artifact I/O, distinct from the sha256-addressed
+/// <c>IPayloadStore</c>. Stores input documents a turn reads and deliverables a turn produces,
 /// with human-meaningful paths and a lifecycle independent of payloads/audit.
 /// </summary>
 public interface IBlobStore

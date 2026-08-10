@@ -11,7 +11,7 @@ using Microsoft.DurableTask.Client;
 using Microsoft.Extensions.Options;
 namespace DurableAgent.Api.Endpoints;
 
-/// <summary>Durable-event ingress: approver decisions and external webhooks (spec §6.3, §6.5).</summary>
+/// <summary>Durable-event ingress: approver decisions and external webhooks.</summary>
 public static class EventEndpoints
 {
     /// <summary>Maps the approval + webhook routes.</summary>
@@ -39,7 +39,7 @@ public static class EventEndpoints
             return Results.Ok(new OpResult(true, null, null));
         }).RequireAuthorization();
 
-        // Webhook ingress is NOT Entra-authenticated; authenticity is the HMAC signature (§6.5).
+        // Webhook ingress is NOT Entra-authenticated; authenticity is the HMAC signature.
         // Per-source rate limiting and circuit-breaking are applied before and after HMAC verification.
         app.MapPost("/api/webhooks/{source}", async (
             string source,
@@ -67,7 +67,7 @@ public static class EventEndpoints
             var signature = ctx.Request.Headers["X-Signature"].ToString();
             var timestamp = ctx.Request.Headers["X-Timestamp"].ToString();
 
-            // ── 2. HMAC verification + timestamp window (§6.5) ───────────────────────────────────
+            // ── 2. HMAC verification + timestamp window ───────────────────────────────────
             if (!await verifier.VerifyAsync(source, signature, timestamp, body, ct))
             {
                 // Record auth failure so the circuit breaker can trip a compromised source.
@@ -75,7 +75,7 @@ public static class EventEndpoints
                 return Results.StatusCode(StatusCodes.Status401Unauthorized);
             }
 
-            // ── 3. Durable nonce check (§F3) — Cosmos-backed, survives restarts ──────────────────
+            // ── 3. Durable nonce check — Cosmos-backed, survives restarts ──────────────────
             var deliveryId = ctx.Request.Headers["X-Delivery-Id"].ToString();
             if (!string.IsNullOrEmpty(deliveryId))
             {
@@ -91,7 +91,7 @@ public static class EventEndpoints
                 return Results.Accepted(value: new { received = true });
             }
 
-            // ── 4. Source authorization — verify this source is allowed on the target conversation (§F8) ──
+            // ── 4. Source authorization — verify this source is allowed on the target conversation ──
             var conv = await conversations.GetByIdAsync(conversationId, ct);
             if (conv is null)
             {
@@ -116,7 +116,7 @@ public static class EventEndpoints
 
     private static async Task<byte[]?> ReadBodyAsync(HttpRequest request, int maxBytes, CancellationToken ct)
     {
-        // Reject oversized payloads before reading into memory (§Q6, unauthenticated endpoint).
+        // Reject oversized payloads before reading into memory (unauthenticated endpoint).
         if (request.ContentLength > maxBytes)
         {
             return null;

@@ -1,7 +1,7 @@
 namespace DurableAgent.Contracts;
 
 /// <summary>
-/// Compaction policy bound from configuration (spec §4.6, §18). We do NOT implement compaction —
+/// Compaction policy bound from configuration. We do NOT implement compaction —
 /// the Copilot CLI does (~80% auto). We only enable persistent sessions so checkpoints survive and
 /// resume, and optionally compact proactively before a long park. There is no turn-count knob.
 /// </summary>
@@ -19,7 +19,7 @@ public record CompactionPolicy
 
 /// <summary>
 /// Projected from the SDK's <c>session.compaction_start</c> / <c>session.compaction_complete</c>
-/// events (spec §4.6). The <see cref="CheckpointMirror"/> itself is defined in §4.4.
+/// events. The <see cref="CheckpointMirror"/> itself is defined in.
 /// </summary>
 /// <param name="CheckpointId">The SDK checkpoint id.</param>
 /// <param name="Title">The checkpoint title.</param>
