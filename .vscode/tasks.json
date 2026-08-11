@@ -49,6 +49,18 @@
       "detail": "Free only the API ports (5052/7084)."
     },
     {
+      "label": "ensure emulators",
+      "type": "shell",
+      "command": "& '${workspaceFolder}/scripts/ensure-emulators.ps1'",
+      "problemMatcher": [],
+      "presentation": {
+        "group": "run-all",
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "detail": "Start local emulators and wait for the Cosmos data plane to become ready."
+    },
+    {
       "label": "agent-ui: dev",
       "type": "shell",
       "command": "npm run dev",
@@ -82,7 +94,11 @@
       "options": {
         "cwd": "${workspaceFolder}/durable-agent"
       },
-      "dependsOn": "free-api-ports",
+      "dependsOn": [
+        "free-api-ports",
+        "ensure emulators"
+      ],
+      "dependsOrder": "parallel",
       "isBackground": true,
       "problemMatcher": [],
       "presentation": {
@@ -99,6 +115,7 @@
       "options": {
         "cwd": "${workspaceFolder}/durable-agent"
       },
+      "dependsOn": "ensure emulators",
       "isBackground": true,
       "problemMatcher": [],
       "presentation": {
@@ -122,7 +139,8 @@
       "label": "build + free-ports",
       "dependsOn": [
         "build durable-agent",
-        "free-api-ports"
+        "free-api-ports",
+        "ensure emulators"
       ],
       "dependsOrder": "sequence",
       "problemMatcher": [],

@@ -34,27 +34,12 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $DurableAgent = Join-Path $RepoRoot 'durable-agent'
 $AgentUi = Join-Path $RepoRoot 'agent-ui'
-$ComposeFile = Join-Path $DurableAgent 'docker-compose.emulators.yml'
 
 function Write-Step { param([string] $Message) Write-Host "==> $Message" -ForegroundColor Cyan }
 function Write-Ok { param([string] $Message) Write-Host "    OK  $Message" -ForegroundColor Green }
 function Write-Warn2 { param([string] $Message) Write-Host "    !   $Message" -ForegroundColor Yellow }
 
 function Test-Command { param([string] $Name) [bool](Get-Command $Name -ErrorAction SilentlyContinue) }
-
-function Test-PortOpen {
-    param([int] $Port, [string] $TargetHost = 'localhost', [int] $TimeoutMs = 1000)
-    $client = [System.Net.Sockets.TcpClient]::new()
-    try {
-        $async = $client.BeginConnect($TargetHost, $Port, $null, $null)
-        if ($async.AsyncWaitHandle.WaitOne($TimeoutMs) -and $client.Connected) {
-            $client.EndConnect($async); return $true
-        }
-        return $false
-    }
-    catch { return $false }
-    finally { $client.Dispose() }
-}
 
 function Assert-Prerequisites {
     Write-Step 'Checking prerequisites'
@@ -91,29 +76,7 @@ function Assert-Prerequisites {
 
 function Start-Emulators {
     Write-Step 'Starting emulators (Cosmos / DTS / Key Vault / Azurite)'
-    docker compose -f $ComposeFile up -d
-    $composeExit = $LASTEXITCODE
-
-    # Verify by port, not by compose exit code: an existing emulator (e.g. a standalone
-    # 'dts-emulator' already bound to 8080) makes compose report a clash even though the
-    # backend can still reach everything it needs.
-    $required = [ordered]@{ 'DTS' = 8080; 'Cosmos' = 8081; 'Key Vault' = 8443; 'Azurite Blob' = 10000 }
-    $down = @()
-    foreach ($name in $required.Keys) {
-        if (Test-PortOpen -Port $required[$name]) { Write-Ok "$name reachable on $($required[$name])" }
-        else { $down += "$name (port $($required[$name]))" }
-    }
-
-    if ($down.Count -gt 0) {
-        throw "Emulator(s) not reachable: $($down -join ', '). Inspect with 'docker ps' and 'docker compose -f `"$ComposeFile`" logs'."
-    }
-
-    if ($composeExit -ne 0) {
-        Write-Warn2 "docker compose reported an error, but all required emulator ports are reachable — an existing container likely already owns one (e.g. a standalone 'dts-emulator' on 8080). Using the running emulators."
-        docker rm -f helm-dts *> $null 2>&1   # drop the dangling compose container from the port clash
-    }
-
-    Write-Ok 'Emulators ready'
+    & (Join-Path $PSScriptRoot 'ensure-emulators.ps1')
 }
 
 function Initialize-ClientEnv {

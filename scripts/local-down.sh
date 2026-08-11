@@ -25,6 +25,7 @@ step() { printf '\033[36m==> %s\033[0m\n' "$1"; }
 ok() { printf '\033[32m    OK  %s\033[0m\n' "$1"; }
 
 step 'Stopping emulators (Cosmos / DTS / Key Vault / Azurite)'
+warn 'DTS emulator orchestration history is in-memory and will be lost when it stops.'
 if [ "$REMOVE_DATA" -eq 1 ]; then
   docker compose -f "$COMPOSE_FILE" down -v
   ok 'Emulators removed (with volumes)'

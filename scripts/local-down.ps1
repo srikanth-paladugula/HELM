@@ -35,6 +35,7 @@ function Write-Step { param([string] $Message) Write-Host "==> $Message" -Foregr
 function Write-Ok { param([string] $Message) Write-Host "    OK  $Message" -ForegroundColor Green }
 
 Write-Step 'Stopping emulators (Cosmos / DTS / Key Vault / Azurite)'
+Write-Host '    !   DTS emulator orchestration history is in-memory and will be lost when it stops.' -ForegroundColor Yellow
 if ($RemoveData) {
     docker compose -f $ComposeFile down -v
     Write-Ok 'Emulators removed (with volumes)'
