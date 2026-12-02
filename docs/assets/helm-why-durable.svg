@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8F5FC"/>
+      <stop offset="100%" stop-color="#EDE5F7"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B794F6"/>
+      <stop offset="100%" stop-color="#9B7ED8"/>
+    </linearGradient>
+    <linearGradient id="deepPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7C5CBF"/>
+      <stop offset="100%" stop-color="#5A3D8A"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#D4C4EE" stroke-width="0.3" opacity="0.4"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#9B7ED8" flood-opacity="0.15"/>
+    </filter>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000000" flood-opacity="0.08"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1280" height="6" fill="url(#purpleGrad)"/>
+
+  <text x="640" y="52" text-anchor="middle" font-size="34" font-weight="700" fill="#4A2D7A" letter-spacing="-0.5">Why do we need HELM?</text>
+  <text x="640" y="80" text-anchor="middle" font-size="15" fill="#7C5CBF" font-weight="400">Naive agents break the moment work outlives a single request</text>
+  <line x1="380" y1="94" x2="900" y2="94" stroke="url(#purpleGrad)" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Left panel: problems -->
+  <rect x="40" y="118" width="560" height="482" rx="16" fill="#FDF5F5" stroke="#E8D0D0" stroke-width="2" filter="url(#softShadow)"/>
+  <rect x="40" y="118" width="560" height="44" rx="16" fill="#E8D0D0"/>
+  <rect x="40" y="140" width="560" height="22" fill="#E8D0D0"/>
+  <text x="320" y="147" text-anchor="middle" font-size="15" font-weight="700" fill="#8B4A4A">The problem — stateless agents</text>
+
+  <g font-size="10.5" fill="#8B4A4A">
+    <!-- p1 -->
+    <rect x="62" y="182" width="516" height="72" rx="10" fill="#ffffff" stroke="#E8D0D0"/>
+    <text x="82" y="207" font-size="15">✗</text>
+    <text x="108" y="204" font-size="13" font-weight="700" fill="#8B4A4A">Lost work on crashes &amp; restarts</text>
+    <text x="108" y="224">A process dies mid-task and all progress, context, and</text>
+    <text x="108" y="240">partial tool results vanish — the run starts over.</text>
+
+    <!-- p2 -->
+    <rect x="62" y="264" width="516" height="72" rx="10" fill="#ffffff" stroke="#E8D0D0"/>
+    <text x="82" y="289" font-size="15">✗</text>
+    <text x="108" y="286" font-size="13" font-weight="700" fill="#8B4A4A">Can't wait for humans or events</text>
+    <text x="108" y="306">Approvals, schedules and external callbacks force a</text>
+    <text x="108" y="322">process to stay pinned open for hours or days.</text>
+
+    <!-- p3 -->
+    <rect x="62" y="346" width="516" height="72" rx="10" fill="#ffffff" stroke="#E8D0D0"/>
+    <text x="82" y="371" font-size="15">✗</text>
+    <text x="108" y="368" font-size="13" font-weight="700" fill="#8B4A4A">Retries duplicate side effects</text>
+    <text x="108" y="388">A retried step sends the email twice or provisions the</text>
+    <text x="108" y="404">resource again — no idempotency guarantees.</text>
+
+    <!-- p4 -->
+    <rect x="62" y="428" width="516" height="72" rx="10" fill="#ffffff" stroke="#E8D0D0"/>
+    <text x="82" y="453" font-size="15">✗</text>
+    <text x="108" y="450" font-size="13" font-weight="700" fill="#8B4A4A">Unsafe high-impact actions</text>
+    <text x="108" y="470">The model can trigger destructive tools directly, with</text>
+    <text x="108" y="486">no approval gate and secrets leaking into history.</text>
+
+    <!-- p5 -->
+    <rect x="62" y="510" width="516" height="72" rx="10" fill="#ffffff" stroke="#E8D0D0"/>
+    <text x="82" y="535" font-size="15">✗</text>
+    <text x="108" y="532" font-size="13" font-weight="700" fill="#8B4A4A">No end-to-end visibility</text>
+    <text x="108" y="552">Reasoning, tool calls and orchestration live in silos —</text>
+    <text x="108" y="568">impossible to audit or debug a long-running run.</text>
+  </g>
+
+  <!-- VS circle -->
+  <circle cx="640" cy="359" r="24" fill="url(#deepPurple)" filter="url(#glow)"/>
+  <text x="640" y="365" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">VS</text>
+
+  <!-- Right panel: solutions -->
+  <rect x="680" y="118" width="560" height="482" rx="16" fill="#E8F5E8" stroke="#C0E0C0" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="680" y="118" width="560" height="44" rx="16" fill="#C0E0C0"/>
+  <rect x="680" y="140" width="560" height="22" fill="#C0E0C0"/>
+  <text x="960" y="147" text-anchor="middle" font-size="15" font-weight="700" fill="#3A6B3A">How HELM solves it</text>
+
+  <g font-size="10.5" fill="#3A6B3A">
+    <rect x="702" y="182" width="516" height="72" rx="10" fill="#ffffff" stroke="#C0E0C0"/>
+    <text x="722" y="207" font-size="15">✓</text>
+    <text x="748" y="204" font-size="13" font-weight="700" fill="#4A8B4A">Durable checkpoints &amp; replay</text>
+    <text x="748" y="224" fill="#3A6B3A">Persisted history and replay-safe recovery resume</text>
+    <text x="748" y="240" fill="#3A6B3A">exactly where the work stopped — nothing is lost.</text>
+
+    <rect x="702" y="264" width="516" height="72" rx="10" fill="#ffffff" stroke="#C0E0C0"/>
+    <text x="722" y="289" font-size="15">✓</text>
+    <text x="748" y="286" font-size="13" font-weight="700" fill="#4A8B4A">Wait without holding a process</text>
+    <text x="748" y="306" fill="#3A6B3A">Durable timers and external events let a conversation</text>
+    <text x="748" y="322" fill="#3A6B3A">pause for days, then wake instantly on demand.</text>
+
+    <rect x="702" y="346" width="516" height="72" rx="10" fill="#ffffff" stroke="#C0E0C0"/>
+    <text x="722" y="371" font-size="15">✓</text>
+    <text x="748" y="368" font-size="13" font-weight="700" fill="#4A8B4A">First-class idempotency</text>
+    <text x="748" y="388" fill="#3A6B3A">Replay-stable keys gate every mutating step, so retries</text>
+    <text x="748" y="404" fill="#3A6B3A">never duplicate a side effect.</text>
+
+    <rect x="702" y="428" width="516" height="72" rx="10" fill="#ffffff" stroke="#C0E0C0"/>
+    <text x="722" y="453" font-size="15">✓</text>
+    <text x="748" y="450" font-size="13" font-weight="700" fill="#4A8B4A">Approval gates + secret isolation</text>
+    <text x="748" y="470" fill="#3A6B3A">High-impact tools are denied in-session and re-run only</text>
+    <text x="748" y="486" fill="#3A6B3A">after human approval; tokens stay out of history.</text>
+
+    <rect x="702" y="510" width="516" height="72" rx="10" fill="#ffffff" stroke="#C0E0C0"/>
+    <text x="722" y="535" font-size="15">✓</text>
+    <text x="748" y="532" font-size="13" font-weight="700" fill="#4A8B4A">Unified observability</text>
+    <text x="748" y="552" fill="#3A6B3A">One distributed trace spans reasoning, tools and</text>
+    <text x="748" y="568" fill="#3A6B3A">orchestration — OpenTelemetry, App Insights, Grafana.</text>
+  </g>
+
+  <rect x="290" y="620" width="700" height="46" rx="14" fill="url(#deepPurple)"/>
+  <text x="640" y="649" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Durability, safety and observability — built in, not bolted on</text>
+</svg>

@@ -46,8 +46,9 @@ function Assert-Prerequisites {
     $missing = @()
 
     if (Test-Command 'docker') {
-        try { docker info *> $null; Write-Ok 'Docker is running' }
-        catch { $missing += 'Docker is installed but the daemon is not running. Start Docker Desktop and re-run.' }
+        docker info *> $null
+        if ($LASTEXITCODE -eq 0) { Write-Ok 'Docker is running' }
+        else { Write-Warn2 'Docker is installed but stopped; it will be started automatically.' }
     }
     else { $missing += 'Docker (https://docs.docker.com/get-docker/)' }
 

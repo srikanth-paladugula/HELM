@@ -5,6 +5,9 @@ param(
     [ValidateRange(1, 600)]
     [int] $TimeoutSeconds = 120,
 
+    [ValidateRange(1, 600)]
+    [int] $DockerStartTimeoutSeconds = 120,
+
     [ValidateRange(1, 30)]
     [int] $PollIntervalSeconds = 2
 )
@@ -43,6 +46,40 @@ function Test-CosmosReady {
     }
     catch {
         return $false
+    }
+}
+
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+    throw 'Docker is not installed or is not available on PATH. Install Docker Desktop, start it, and run the task again.'
+}
+
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+    $dockerDesktopCandidates = @(
+        (Join-Path $env:ProgramFiles 'Docker/Docker/Docker Desktop.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Docker/Docker Desktop.exe')
+    )
+    $dockerDesktop = $dockerDesktopCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+    if (-not $dockerDesktop) {
+        throw 'Docker is installed, but Docker Desktop could not be found. Start the Docker daemon and run the task again.'
+    }
+
+    Write-Host '==> Docker Desktop is installed but stopped; starting it now' -ForegroundColor Cyan
+    Start-Process -FilePath $dockerDesktop
+
+    $dockerDeadline = [DateTimeOffset]::UtcNow.AddSeconds($DockerStartTimeoutSeconds)
+    do {
+        Start-Sleep -Seconds $PollIntervalSeconds
+        docker info *> $null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host '    OK  Docker Desktop Linux engine is running.' -ForegroundColor Green
+            break
+        }
+    } while ([DateTimeOffset]::UtcNow -lt $dockerDeadline)
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Docker Desktop did not become ready within $DockerStartTimeoutSeconds seconds. Check Docker Desktop for startup errors and run the task again."
     }
 }
 
